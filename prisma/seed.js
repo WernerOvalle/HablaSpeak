@@ -124,7 +124,7 @@ async function main() {
       summary: 'Apertura de llamada, empatía, objeciones y cierre profesional.',
       level: 'Laboral',
       weeks: 10,
-      minMembership: 'VIP',
+      minMembership: 'TRIAL',
       sortOrder: 2,
       modules: [
         {
@@ -157,7 +157,7 @@ async function main() {
       summary: 'Presentación personal, fortalezas y respuestas para reclutadores de call center.',
       level: 'Laboral',
       weeks: 6,
-      minMembership: 'SILVER',
+      minMembership: 'TRIAL',
       sortOrder: 3,
       modules: [
         {
@@ -253,7 +253,7 @@ async function main() {
     await prisma.announcement.createMany({
       data: [
         { title: 'Club de conversación', body: 'Esta semana hay club en línea el jueves a las 7:00 p. m.' },
-        { title: 'Simulacro de entrevista', body: 'Los alumnos Silver y Gold pueden practicar en el laboratorio del campus.' },
+        { title: 'Simulacro de entrevista', body: 'Puedes practicar entrevistas en el laboratorio del campus.' },
       ],
     });
   }

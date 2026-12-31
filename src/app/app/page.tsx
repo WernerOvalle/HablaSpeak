@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { getCurrentUser } from '@/lib/session';
 import { prisma } from '@/lib/prisma';
-import { membershipLabel } from '@/lib/access';
 import { courseProgress } from '@/lib/progress';
 
 export default async function StudentHome() {
@@ -28,7 +27,7 @@ export default async function StudentHome() {
   return (
     <main style={{ display: 'grid', gap: 16 }}>
       <section className="card" style={{ padding: 22 }}>
-        <span className="chip">{membershipLabel(user.membership)}</span>
+        <span className="chip">Alumno</span>
         <h1 style={{ marginBottom: 6 }}>Hola, {user.name.split(' ')[0]}</h1>
         <p className="muted">Racha: {user.streakCurrent} días · {user.branch?.name || 'En línea'}</p>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

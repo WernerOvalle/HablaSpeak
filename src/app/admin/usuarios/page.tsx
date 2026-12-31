@@ -9,7 +9,7 @@ export default async function AdminUsersPage() {
       {users.map((user) => (
         <article key={user.id} className="card" style={{ padding: 16 }}>
           <strong>{user.name}</strong>
-          <p className="muted">{user.email} · {user.role} · {user.membership} · {user.active ? 'activo' : 'pausado'}</p>
+          <p className="muted">{user.email} · {user.role} · {user.active ? 'activo' : 'pausado'}</p>
         </article>
       ))}
     </div>

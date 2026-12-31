@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import { getCurrentUser } from '@/lib/session';
 import { prisma } from '@/lib/prisma';
-import { canAccessMembership } from '@/lib/access';
+import { canAccessCourse } from '@/lib/access';
 import { ExamForm } from '@/components/ExamForm';
 
 export default async function TakeExamPage({ params }: { params: Promise<{ id: string }> }) {
@@ -13,7 +13,7 @@ export default async function TakeExamPage({ params }: { params: Promise<{ id: s
     include: { course: true, questions: { orderBy: { sortOrder: 'asc' } } },
   });
   if (!exam || exam.status !== 'PUBLISHED') notFound();
-  if (!canAccessMembership(user, exam.course.minMembership)) return <p>Este examen no está en tu membresía.</p>;
+  if (!canAccessCourse(user)) return <p>Tu cuenta está pausada. Habla con administración.</p>;
 
   const attempts = await prisma.examAttempt.count({ where: { examId: exam.id, userId: user.id } });
 

@@ -187,6 +187,7 @@ button, input, select, textarea {
     grid-template-columns: 1fr 1fr;
   }
   .public-nav .btn { width: 100%; }
+  .public-nav .btn:last-child { grid-column: 1 / -1; }
 }
 
 .hero-grid {

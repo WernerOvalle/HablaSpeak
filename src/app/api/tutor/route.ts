@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getCurrentUser } from '@/lib/session';
-import { membershipActive } from '@/lib/access';
+import { accountActive } from '@/lib/access';
 import { tutorReply } from '@/lib/tutor';
 import { assertSameOrigin, cleanText, dayKey, rateLimit, rejectCrossOrigin, tooMany } from '@/lib/security';
 
@@ -9,7 +9,7 @@ export async function POST(req: Request) {
   if (!assertSameOrigin(req)) return rejectCrossOrigin();
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
-  if (!membershipActive(user)) return NextResponse.json({ error: 'Tu membresía no está activa.' }, { status: 403 });
+  if (!accountActive(user)) return NextResponse.json({ error: 'Tu cuenta está pausada.' }, { status: 403 });
 
   const limited = rateLimit(`tutor:${user.id}`, 20, 10 * 60 * 1000);
   if (!limited.ok) return tooMany(limited.retryAfter);

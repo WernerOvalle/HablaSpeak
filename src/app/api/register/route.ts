@@ -24,21 +24,16 @@ export async function POST(req: Request) {
   const exists = await prisma.user.findUnique({ where: { email } });
   if (exists) return NextResponse.json({ error: 'Ese correo ya está registrado.' }, { status: 409 });
 
-  const ends = new Date();
-  ends.setDate(ends.getDate() + 7);
-
   const user = await prisma.user.create({
     data: {
       name,
       email,
       hashedPassword: hashPassword(password),
-      membership: 'TRIAL',
-      membershipEndsAt: ends,
     },
     select: { id: true, email: true },
   });
 
-  const trialCourse = await prisma.course.findFirst({ where: { published: true, minMembership: 'TRIAL' }, orderBy: { sortOrder: 'asc' } });
+  const trialCourse = await prisma.course.findFirst({ where: { published: true }, orderBy: { sortOrder: 'asc' } });
   if (trialCourse) {
     await prisma.enrollment.create({ data: { userId: user.id, courseId: trialCourse.id } });
   }

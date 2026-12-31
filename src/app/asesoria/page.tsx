@@ -24,8 +24,8 @@ export default function AdvicePage() {
     <main>
       <PublicHeader />
       <section className="shell" style={{ maxWidth: 640, paddingBottom: 48 }}>
-        <h1>Asesoría personalizada gratis</h1>
-        <p className="muted">Deja tus datos. El equipo de la academia te ayuda a elegir horario, sede y membresía.</p>
+        <h1>Contacto</h1>
+        <p className="muted">Deja tus datos. El equipo de la academia te orienta sobre horarios y modalidad.</p>
         <form className="card" onSubmit={onSubmit} style={{ padding: 20, display: 'grid', gap: 12 }}>
           <label><span className="label">Nombre</span><input className="field" name="name" required maxLength={80} /></label>
           <label><span className="label">Teléfono</span><input className="field" name="phone" required maxLength={20} /></label>

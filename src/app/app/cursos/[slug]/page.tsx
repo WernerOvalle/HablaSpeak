@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getCurrentUser } from '@/lib/session';
 import { prisma } from '@/lib/prisma';
-import { canAccessMembership } from '@/lib/access';
+import { canAccessCourse } from '@/lib/access';
 
 export default async function CourseDetail({ params }: { params: Promise<{ slug: string }> }) {
   const user = await getCurrentUser();
@@ -19,8 +19,8 @@ export default async function CourseDetail({ params }: { params: Promise<{ slug:
     },
   });
   if (!course || !course.published) notFound();
-  if (!canAccessMembership(user, course.minMembership)) {
-    return <p>Este curso pide una membresía superior. Habla con tu sede para ampliar el plan.</p>;
+  if (!canAccessCourse(user)) {
+    return <p>Tu cuenta está pausada. Habla con administración.</p>;
   }
 
   const done = await prisma.contentProgress.findMany({

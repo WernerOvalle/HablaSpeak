@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getCurrentUser } from '@/lib/session';
-import { canAccessMembership } from '@/lib/access';
+import { canAccessCourse } from '@/lib/access';
 import { tutorReply } from '@/lib/tutor';
 import { assertSameOrigin, cleanText, rejectCrossOrigin } from '@/lib/security';
 
@@ -15,8 +15,8 @@ export async function POST(req: Request) {
   if (!assertSameOrigin(req)) return rejectCrossOrigin();
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
-  if (!canAccessMembership(user, 'SILVER') && user.role !== 'ADMIN') {
-    return NextResponse.json({ error: 'El laboratorio de entrevistas está desde Silver.' }, { status: 403 });
+  if (!canAccessCourse(user)) {
+    return NextResponse.json({ error: 'Tu cuenta está pausada.' }, { status: 403 });
   }
 
   const body = await req.json().catch(() => null);

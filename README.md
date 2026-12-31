@@ -2,12 +2,12 @@
 
 Plataforma de inglés para el trabajo, pensada para academias en Guatemala y Centroamérica.
 
-Incluye campus del alumno, panel de administración, cursos, temarios, enlaces de contenido, exámenes, tutor personal, laboratorio de práctica, membresías y solicitudes de asesoría.
+Es un producto B2B: la academia lo usa en su propio servidor. Incluye campus del alumno, panel de administración, cursos, temarios, enlaces de contenido, exámenes, tutor personal y laboratorio de práctica.
 
 ## Cuentas de demostración
 
 - Admin: `admin@hablacampus.demo` / `CampusAdmin#2026!`
-- Alumno Gold: `estudiante@hablacampus.demo` / `CampusStudent#2026!`
+- Alumno: `estudiante@hablacampus.demo` / `CampusStudent#2026!`
 
 Cambia estas claves antes de vender o publicar.
 

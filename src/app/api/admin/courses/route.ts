@@ -32,7 +32,7 @@ export async function POST(req: Request) {
       slug,
       weeks: Number(body?.weeks) || 8,
       sortOrder: Number(body?.sortOrder) || 99,
-      minMembership: ['TRIAL', 'VIP', 'SILVER', 'GOLD'].includes(body?.minMembership) ? body.minMembership : 'VIP',
+      minMembership: 'TRIAL',
     },
   });
   await writeAudit('course.create', course.title, gate.admin.id);

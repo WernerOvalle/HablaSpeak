@@ -34,7 +34,7 @@ export default function RegisterPage() {
     <main>
       <PublicHeader />
       <section className="shell" style={{ maxWidth: 480, paddingBottom: 48 }}>
-        <h1>Prueba de 7 días</h1>
+        <h1>Crear cuenta de alumno</h1>
         <form className="card" onSubmit={onSubmit} style={{ padding: 20, display: 'grid', gap: 12 }}>
           <label><span className="label">Nombre</span><input className="field" name="name" required maxLength={80} /></label>
           <label><span className="label">Correo</span><input className="field" name="email" type="email" required /></label>

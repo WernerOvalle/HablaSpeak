@@ -9,7 +9,7 @@ const sans = Source_Sans_3({ subsets: ['latin'], variable: '--font-sans' });
 export const metadata: Metadata = {
   title: 'HablaCampus · Inglés para el trabajo',
   description:
-    'Plataforma de cursos de inglés para academias en Guatemala y Centroamérica. Temarios, exámenes, tutor personal y panel de administración.',
+    'Campus de cursos de inglés para el trabajo. Temarios, exámenes, tutor personal y panel de administración.',
 };
 
 const themeScript = `

@@ -39,9 +39,6 @@ export function CourseAdminForm() {
       <input className="field" name="slug" placeholder="slug-del-curso" required />
       <input className="field" name="summary" placeholder="Resumen" required />
       <input className="field" name="level" placeholder="Nivel" defaultValue="Inicial" />
-      <select className="field" name="minMembership" defaultValue="VIP">
-        <option>TRIAL</option><option>VIP</option><option>SILVER</option><option>GOLD</option>
-      </select>
       <button className="btn btn-primary" type="submit">Crear curso</button>
       {message ? <p>{message}</p> : null}
     </form>
@@ -152,9 +149,6 @@ export function UserAdminForm() {
       <input className="field" name="name" placeholder="Nombre" required />
       <input className="field" name="email" type="email" placeholder="Correo" required />
       <input className="field" name="password" type="password" placeholder="Contraseña temporal" required />
-      <select className="field" name="membership" defaultValue="VIP">
-        <option>TRIAL</option><option>VIP</option><option>SILVER</option><option>GOLD</option>
-      </select>
       <button className="btn btn-primary" type="submit">Crear alumno</button>
       {message ? <p>{message}</p> : null}
     </form>

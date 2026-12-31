@@ -10,14 +10,13 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (id === gate.admin.id) return NextResponse.json({ error: 'No puedes pausar tu propia cuenta.' }, { status: 400 });
 
   const body = await req.json().catch(() => null);
-  const data: { active?: boolean; membership?: 'TRIAL' | 'VIP' | 'SILVER' | 'GOLD' } = {};
+  const data: { active?: boolean } = {};
   if (typeof body?.active === 'boolean') data.active = body.active;
-  if (['TRIAL', 'VIP', 'SILVER', 'GOLD'].includes(body?.membership)) data.membership = body.membership;
 
   const user = await prisma.user.update({
     where: { id },
     data,
-    select: { id: true, email: true, active: true, membership: true },
+    select: { id: true, email: true, active: true },
   });
   await writeAudit('user.update', user.email, gate.admin.id);
   return NextResponse.json({ user });

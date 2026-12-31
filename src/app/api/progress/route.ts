@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getCurrentUser } from '@/lib/session';
-import { canAccessMembership } from '@/lib/access';
+import { canAccessCourse } from '@/lib/access';
 import { assertSameOrigin, rejectCrossOrigin } from '@/lib/security';
 
 export async function POST(req: Request) {
@@ -15,7 +15,7 @@ export async function POST(req: Request) {
     where: { id: contentId },
     include: { module: { include: { course: true } } },
   });
-  if (!content || !canAccessMembership(user, content.module.course.minMembership)) {
+  if (!content || !canAccessCourse(user)) {
     return NextResponse.json({ error: 'Contenido no disponible' }, { status: 404 });
   }
 

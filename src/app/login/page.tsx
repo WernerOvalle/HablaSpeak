@@ -45,7 +45,7 @@ function LoginForm() {
           <button className="btn btn-primary" disabled={loading} type="submit">{loading ? 'Entrando…' : 'Entrar'}</button>
           {error ? <p style={{ color: 'var(--danger)' }}>{error}</p> : null}
         </form>
-        <p style={{ marginTop: 16 }}>¿Primera vez? <Link href="/register"><strong>Crear cuenta de prueba</strong></Link></p>
+        <p style={{ marginTop: 16 }}>¿Primera vez? <Link href="/register"><strong>Crear cuenta de alumno</strong></Link></p>
       </section>
     </main>
   );

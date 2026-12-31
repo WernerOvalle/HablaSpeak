@@ -40,7 +40,7 @@ export default async function ProgressPage() {
       </section>
       <section className="card" style={{ padding: 16 }}>
         <h2>Certificados</h2>
-        {certificates.length === 0 ? <p className="muted">Gold puede emitir certificado al aprobar el examen y completar el 80% del curso.</p> : null}
+        {certificates.length === 0 ? <p className="muted">El certificado se emite al aprobar el examen y completar el 80% del curso.</p> : null}
         {certificates.map((item) => (
           <p key={item.id}>{item.course.title} · {item.code}</p>
         ))}

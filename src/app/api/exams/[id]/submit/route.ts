@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { randomBytes } from 'crypto';
 import { prisma } from '@/lib/prisma';
 import { getCurrentUser } from '@/lib/session';
-import { canAccessMembership } from '@/lib/access';
+import { canAccessCourse } from '@/lib/access';
 import { assertSameOrigin, rateLimit, rejectCrossOrigin, tooMany } from '@/lib/security';
 import { courseProgress } from '@/lib/progress';
 
@@ -18,7 +18,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     where: { id },
     include: { course: true, questions: true },
   });
-  if (!exam || exam.status !== 'PUBLISHED' || !canAccessMembership(user, exam.course.minMembership)) {
+  if (!exam || exam.status !== 'PUBLISHED' || !canAccessCourse(user)) {
     return NextResponse.json({ error: 'Examen no disponible' }, { status: 404 });
   }
 
@@ -44,7 +44,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     data: { examId: exam.id, userId: user.id, score, passed, answers },
   });
 
-  if (passed && user.membership === 'GOLD') {
+  if (passed) {
     const progress = await courseProgress(user.id, exam.courseId);
     if (progress >= 80) {
       await prisma.certificate.upsert({

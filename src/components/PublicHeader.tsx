@@ -8,8 +8,7 @@ export function PublicHeader() {
         HablaCampus
       </Link>
       <nav className="public-nav" style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-        <Link href="/precios" className="btn btn-ghost">Membresías</Link>
-        <Link href="/asesoria" className="btn btn-ghost">Asesoría</Link>
+        <Link href="/asesoria" className="btn btn-ghost">Contacto</Link>
         <ThemeToggle />
         <Link href="/login" className="btn btn-primary">Entrar</Link>
       </nav>

@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import { getCurrentUser } from '@/lib/session';
 import { prisma } from '@/lib/prisma';
-import { canAccessMembership } from '@/lib/access';
+import { canAccessCourse } from '@/lib/access';
 import { CompleteButton } from '@/components/CompleteButton';
 
 export default async function ContentPage({ params }: { params: Promise<{ id: string }> }) {
@@ -13,7 +13,7 @@ export default async function ContentPage({ params }: { params: Promise<{ id: st
     include: { module: { include: { course: true } } },
   });
   if (!content) notFound();
-  if (!canAccessMembership(user, content.module.course.minMembership)) {
+  if (!canAccessCourse(user)) {
     return <p>No tienes acceso a este contenido.</p>;
   }
   const done = await prisma.contentProgress.findUnique({
