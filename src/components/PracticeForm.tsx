@@ -2,6 +2,14 @@
 
 import { FormEvent, useState } from 'react';
 
+type SpeechRecognitionLike = {
+  lang: string;
+  interimResults: boolean;
+  start: () => void;
+  onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: (() => void) | null;
+};
+
 const scenarios = [
   { id: 'opening', title: 'Apertura de llamada', prompt: 'Hello, I need help with my account. I cannot log in.' },
   { id: 'billing', title: 'Cobro no reconocido', prompt: 'There is a charge on my bill that I do not recognize.' },
@@ -14,6 +22,30 @@ export function PracticeForm() {
   const [scenario, setScenario] = useState(scenarios[0]);
   const [answer, setAnswer] = useState('');
   const [feedback, setFeedback] = useState('');
+  const [listening, setListening] = useState(false);
+
+  function listen() {
+    const speechWindow = window as Window & {
+      SpeechRecognition?: new () => SpeechRecognitionLike;
+      webkitSpeechRecognition?: new () => SpeechRecognitionLike;
+    };
+    const Ctor = speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
+    if (!Ctor) {
+      setFeedback('Este navegador no permite dictado. Escribe tu respuesta.');
+      return;
+    }
+    const recognition = new Ctor();
+    recognition.lang = 'en-US';
+    recognition.interimResults = true;
+    recognition.onresult = (event) => {
+      const said = Array.from(event.results).map((result) => result[0]?.transcript || '').join(' ').trim();
+      setAnswer(said);
+    };
+    recognition.onerror = () => setListening(false);
+    setListening(true);
+    recognition.start();
+    window.setTimeout(() => setListening(false), 8000);
+  }
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -40,6 +72,7 @@ export function PracticeForm() {
         <p><strong>{scenario.prompt}</strong></p>
         <form onSubmit={onSubmit} style={{ display: 'grid', gap: 8 }}>
           <textarea className="field" rows={5} value={answer} onChange={(event) => setAnswer(event.target.value)} maxLength={800} placeholder="Responde en inglés" />
+          <button className={listening ? 'btn btn-primary' : 'btn btn-ghost'} type="button" onClick={listen}>{listening ? 'Escuchando…' : 'Responder con voz'}</button>
           <button className="btn btn-accent" type="submit">Pedir corrección</button>
         </form>
         {feedback ? <p style={{ whiteSpace: 'pre-wrap' }}>{feedback}</p> : null}

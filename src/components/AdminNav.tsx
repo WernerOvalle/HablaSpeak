@@ -1,4 +1,7 @@
+'use client';
+
 import Link from 'next/link';
+import { signOut } from 'next-auth/react';
 
 const links = [
   ['/admin', 'Resumen'],
@@ -17,6 +20,13 @@ export function AdminNav() {
         <Link key={href} href={href} className="btn btn-ghost">{label}</Link>
       ))}
       <Link href="/app" className="btn btn-primary">Ver campus</Link>
+      <button
+        className="btn btn-ghost"
+        type="button"
+        onClick={() => signOut({ callbackUrl: `${window.location.origin}/` })}
+      >
+        Salir
+      </button>
     </nav>
   );
 }

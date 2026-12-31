@@ -30,3 +30,5 @@ Cambia estas claves antes de vender o publicar.
 
 Si existen `GROQ_API_KEY` u `OPENROUTER_API_KEY`, el tutor usa ese proveedor con llamadas a herramientas del campus: cursos, temario, progreso, exámenes y siguiente lección.
 Si no hay clave, el tutor responde en modo de práctica local y consulta esas mismas herramientas para que la demo siga funcionando.
+
+La voz usa el navegador: dictado con reconocimiento de voz y lectura con las voces del sistema. No requiere una clave ni créditos. En Chrome o Edge el dictado funciona mejor.

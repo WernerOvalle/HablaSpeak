@@ -3,13 +3,17 @@ import { executeTutorTool, parseToolArgs, tutorTools } from './tutor-tools';
 
 const SYSTEM = `Eres el tutor personal de HablaCampus, el campus de una academia de inglés para el trabajo.
 Acompañas a estudiantes de nivel inicial y laboral: conversación, atención al cliente, call center, entrevistas, correos, ventas y pronunciación.
-Usa las herramientas del campus antes de hablar de cursos, temarios, progreso o exámenes. No inventes el avance del alumno.
+La academia crea y personaliza los cursos y temarios. Usa las herramientas del campus para leer ese contenido antes de responder dudas, dar ejemplos o corregir al alumno.
+Basa las explicaciones en las lecciones publicadas. Si el temario no cubre la duda, dilo y practica igual con inglés general, sin inventar que eso está en el curso.
+No inventes el avance del alumno.
 Responde en español claro, con ejemplos cortos en inglés.
 Estructura cada respuesta así:
 1) Qué practicar ahora, con un objetivo concreto
 2) Una frase útil en inglés y cuándo usarla
 3) Un error común de hispanohablantes y cómo corregirlo
 4) Una mini pregunta para que el alumno conteste en inglés
+Responde primero la pregunta que hizo el alumno. Si pide pronunciación, practica sonidos y frases; no cambies el tema a otro curso salvo que él lo pida.
+Escribe en texto simple, sin Markdown: nada de **, *, >, ni ---.
 Si el alumno responde en inglés, corrige primero el sentido y después la forma.
 No inventes notas oficiales, no pidas datos personales y no salgas del tema de inglés o del trabajo.
 No menciones membresías, precios ni una academia específica.
@@ -78,6 +82,19 @@ async function runTutorAgent(
     }
   }
 
+  messages.push({
+    role: 'user',
+    content: 'Responde ahora al alumno con el contenido de las herramientas. Si una lección trae una frase o un dato, úsalo. No llames más herramientas. Escribe en texto simple, sin Markdown.',
+  });
+  const finalAnswer = await completeWithTools(messages);
+  if (finalAnswer.content.trim()) {
+    return {
+      answer: finalAnswer.content.trim(),
+      toolsUsed,
+      mode: 'llm',
+    };
+  }
+
   const fallback = await localTutor(question, userId);
   return { ...fallback, toolsUsed, mode: 'llm' };
 }
@@ -97,10 +114,12 @@ async function localTutor(question: string, userId: string): Promise<TutorResult
     toolsUsed.push('get_my_progress');
     const lines = (progress.courses || []).map((course) => `${course.title}: ${course.progress}%`);
     campusNote = [`Tu racha es de ${progress.streak ?? 0} días.`, ...lines].join('\n');
-  } else if (q.includes('curso') || q.includes('temario') || q.includes('módulo') || q.includes('modulo')) {
-    const courses = await executeTutorTool(userId, 'list_courses', {}) as { title: string; modules: number }[];
-    toolsUsed.push('list_courses');
-    campusNote = ['Cursos del campus:', ...courses.map((course) => `${course.title} · ${course.modules} módulos`)].join('\n');
+  } else if (q.includes('curso') || q.includes('temario') || q.includes('módulo') || q.includes('modulo') || q.includes('lección') || q.includes('leccion') || q.includes('duda') || q.includes('frase') || q.includes('turno')) {
+    const found = await executeTutorTool(userId, 'search_lessons', { query: question.slice(0, 160) }) as { course: string; lesson: string; excerpt: string }[];
+    toolsUsed.push('search_lessons');
+    if (Array.isArray(found) && found.length) {
+      campusNote = ['Según el temario de la academia:', ...found.slice(0, 2).map((item) => `${item.course} · ${item.lesson}\n${item.excerpt}`)].join('\n\n');
+    }
   } else if (q.includes('examen')) {
     const exams = await executeTutorTool(userId, 'get_open_exams', {}) as { title: string; course: string; passed: boolean }[];
     toolsUsed.push('get_open_exams');
@@ -112,7 +131,7 @@ async function localTutor(question: string, userId: string): Promise<TutorResult
     : '';
 
   return {
-    answer: [practiceReply(question), nextLesson, campusNote].filter(Boolean).join('\n\n'),
+    answer: [campusNote, campusNote ? '' : practiceReply(question), nextLesson].filter(Boolean).join('\n\n'),
     toolsUsed,
     mode: 'local',
   };

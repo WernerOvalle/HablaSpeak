@@ -15,7 +15,7 @@ export const tutorTools: LlmTool[] = [
     type: 'function',
     function: {
       name: 'get_course_syllabus',
-      description: 'Devuelve el temario de un curso: módulos, metas y títulos de contenido.',
+      description: 'Devuelve el temario de un curso creado por la academia: módulos, metas, títulos y el texto de cada lección.',
       parameters: {
         type: 'object',
         properties: {
@@ -45,6 +45,36 @@ export const tutorTools: LlmTool[] = [
   {
     type: 'function',
     function: {
+      name: 'search_lessons',
+      description: 'Busca en las lecciones publicadas por la academia. Úsala cuando el alumno pregunte por un tema, una frase, un ejemplo o una duda del curso.',
+      parameters: {
+        type: 'object',
+        properties: {
+          query: { type: 'string', description: 'Tema o frase a buscar, por ejemplo apertura de llamada' },
+        },
+        required: ['query'],
+        additionalProperties: false,
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'get_lesson',
+      description: 'Devuelve el texto completo de una lección por su título, para explicar, dar ejemplos y resolver dudas con el contenido de la academia.',
+      parameters: {
+        type: 'object',
+        properties: {
+          lesson: { type: 'string', description: 'Título de la lección' },
+        },
+        required: ['lesson'],
+        additionalProperties: false,
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
       name: 'suggest_next_lesson',
       description: 'Sugiere la siguiente lección pendiente del alumno.',
       parameters: { type: 'object', properties: {}, additionalProperties: false },
@@ -54,7 +84,13 @@ export const tutorTools: LlmTool[] = [
 
 function cleanCourseQuery(value: unknown) {
   if (typeof value !== 'string') return '';
-  return value.replace(/\s+/g, ' ').trim().slice(0, 80);
+  return value.replace(/\s+/g, ' ').trim().slice(0, 160);
+}
+
+function searchTerms(query: string) {
+  const stop = new Set(['para', 'como', 'cual', 'cuál', 'esta', 'este', 'esto', 'pide', 'frase', 'curso', 'academia', 'alumno', 'sobre', 'tiene', 'dime', 'what', 'when', 'with', 'from', 'that', 'this']);
+  const words = query.toLowerCase().split(/[^a-záéíóúñü0-9-]+/i).filter((word) => word.length >= 4 && !stop.has(word));
+  return [...new Set(words)].slice(0, 6);
 }
 
 export function parseToolArgs(raw: string) {
@@ -104,7 +140,7 @@ export async function executeTutorTool(userId: string, name: string, args: Recor
       include: {
         modules: {
           orderBy: { sortOrder: 'asc' },
-          include: { contents: { orderBy: { sortOrder: 'asc' }, select: { title: true, kind: true } } },
+          include: { contents: { orderBy: { sortOrder: 'asc' }, select: { title: true, kind: true, body: true } } },
         },
       },
     });
@@ -113,7 +149,10 @@ export async function executeTutorTool(userId: string, name: string, args: Recor
       modules: full?.modules.map((mod) => ({
         title: mod.title,
         goal: mod.goal,
-        contents: mod.contents.map((content) => content.title),
+        contents: mod.contents.map((content) => ({
+          title: content.title,
+          excerpt: content.body.slice(0, 500),
+        })),
       })),
     };
   }
@@ -162,6 +201,66 @@ export async function executeTutorTool(userId: string, name: string, args: Recor
       course: exam.course.title,
       passed: passedIds.has(exam.id),
     }));
+  }
+
+  if (name === 'search_lessons') {
+    const query = cleanCourseQuery(args.query);
+    if (!query) return { error: 'Indica qué tema buscar.' };
+    const terms = searchTerms(query);
+    const needles = terms.length ? terms : [query];
+    const contents = await prisma.content.findMany({
+      where: {
+        module: { course: { published: true } },
+        OR: needles.flatMap((term) => [
+          { title: { contains: term, mode: 'insensitive' } },
+          { body: { contains: term, mode: 'insensitive' } },
+          { module: { title: { contains: term, mode: 'insensitive' } } },
+          { module: { course: { title: { contains: term, mode: 'insensitive' } } } },
+        ]),
+      },
+      take: 24,
+      include: { module: { include: { course: { select: { title: true } } } } },
+    });
+    const ranked = contents
+      .map((content) => {
+        const lessonText = `${content.title} ${content.body} ${content.module.title}`.toLowerCase();
+        const courseText = content.module.course.title.toLowerCase();
+        const score = needles.reduce((total, term) => {
+          if (lessonText.includes(term)) return total + 3;
+          if (courseText.includes(term)) return total + 1;
+          return total;
+        }, 0);
+        return { content, score };
+      })
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 4);
+    return ranked.map(({ content }) => ({
+      course: content.module.course.title,
+      module: content.module.title,
+      lesson: content.title,
+      excerpt: content.body.slice(0, 700),
+    }));
+  }
+
+  if (name === 'get_lesson') {
+    const query = cleanCourseQuery(args.lesson);
+    if (!query) return { error: 'Indica la lección.' };
+    const content = await prisma.content.findFirst({
+      where: {
+        module: { course: { published: true } },
+        title: { contains: query, mode: 'insensitive' },
+      },
+      include: { module: { include: { course: { select: { title: true } } } } },
+    });
+    if (!content) return { error: 'No encontré esa lección.' };
+    return {
+      course: content.module.course.title,
+      module: content.module.title,
+      goal: content.module.goal,
+      lesson: content.title,
+      body: content.body.slice(0, 2500),
+      url: content.url,
+    };
   }
 
   if (name === 'suggest_next_lesson') {

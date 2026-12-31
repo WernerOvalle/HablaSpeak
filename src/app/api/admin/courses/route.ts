@@ -35,6 +35,16 @@ export async function POST(req: Request) {
       minMembership: 'TRIAL',
     },
   });
+  const students = await prisma.user.findMany({
+    where: { role: 'STUDENT', active: true },
+    select: { id: true },
+  });
+  if (students.length) {
+    await prisma.enrollment.createMany({
+      data: students.map((student) => ({ userId: student.id, courseId: course.id })),
+      skipDuplicates: true,
+    });
+  }
   await writeAudit('course.create', course.title, gate.admin.id);
   return NextResponse.json({ course }, { status: 201 });
 }

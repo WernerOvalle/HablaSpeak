@@ -29,22 +29,15 @@ results.push(await check('student pages redirect without session', async () => {
   if (![302, 303, 307].includes(res.status)) throw new Error(`status ${res.status}`);
 }));
 
-results.push(await check('register rejects cross origin', async () => {
-  const res = await fetch(`${base}/api/register`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Origin: 'https://evil.example', 'Sec-Fetch-Site': 'cross-site' },
-    body: JSON.stringify({ name: 'X', email: 'x@example.com', password: 'CampusAdmin#2026', confirmPassword: 'CampusAdmin#2026' }),
-  });
-  if (res.status !== 403) throw new Error(`status ${res.status}`);
-}));
-
-results.push(await check('register rejects weak password', async () => {
+results.push(await check('public register is closed', async () => {
+  const page = await fetch(`${base}/register`, { redirect: 'manual' });
+  if (![302, 303, 307, 308].includes(page.status)) throw new Error(`page status ${page.status}`);
   const res = await fetch(`${base}/api/register`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Origin: base, 'Sec-Fetch-Site': 'same-origin' },
-    body: JSON.stringify({ name: 'X', email: 'weak@example.com', password: '123456', confirmPassword: '123456' }),
+    body: JSON.stringify({ name: 'X', email: 'x@example.com', password: 'CampusAdmin#2026', confirmPassword: 'CampusAdmin#2026' }),
   });
-  if (res.status !== 400) throw new Error(`status ${res.status}`);
+  if (res.status !== 403) throw new Error(`status ${res.status}`);
 }));
 
 results.push(await check('password change rejects anonymous users', async () => {
@@ -52,6 +45,15 @@ results.push(await check('password change rejects anonymous users', async () => 
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Origin: base, 'Sec-Fetch-Site': 'same-origin' },
     body: JSON.stringify({ currentPassword: 'x', newPassword: 'CampusAdmin#2026', confirmPassword: 'CampusAdmin#2026' }),
+  });
+  if (res.status !== 401) throw new Error(`status ${res.status}`);
+}));
+
+results.push(await check('content upload rejects anonymous users', async () => {
+  const res = await fetch(`${base}/api/admin/contents`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: base, 'Sec-Fetch-Site': 'same-origin' },
+    body: JSON.stringify({ moduleId: 'x', title: 'Lección', body: 'Texto' }),
   });
   if (res.status !== 401) throw new Error(`status ${res.status}`);
 }));

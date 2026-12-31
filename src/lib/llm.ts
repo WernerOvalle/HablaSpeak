@@ -32,7 +32,7 @@ export type LlmCompletion = {
   model: string;
 };
 
-const TIMEOUT_MS = Number(process.env.AI_TIMEOUT_MS || 20000);
+const TIMEOUT_MS = Number(process.env.AI_TIMEOUT_MS || 35000);
 
 function preferredProvider(): 'groq' | 'openrouter' | 'auto' {
   const value = process.env.AI_PROVIDER?.toLowerCase();

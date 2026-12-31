@@ -29,7 +29,7 @@ export function AppNav({ name, admin }: { name: string; admin: boolean }) {
           <Link href="/app/perfil" className="btn btn-ghost">Perfil</Link>
           {admin ? <Link href="/admin" className="btn btn-accent">Admin</Link> : null}
           <ThemeToggle />
-          <button className="btn btn-ghost" type="button" onClick={() => signOut({ callbackUrl: '/' })}>Salir</button>
+          <button className="btn btn-ghost" type="button" onClick={() => signOut({ callbackUrl: `${window.location.origin}/` })}>Salir</button>
         </nav>
         <span className="sr-only">{name}</span>
       </header>
@@ -39,7 +39,7 @@ export function AppNav({ name, admin }: { name: string; admin: boolean }) {
         <Link href="/app/perfil" className="btn btn-ghost">Perfil</Link>
         {admin ? <Link href="/admin" className="btn btn-accent">Admin</Link> : null}
         <ThemeToggle />
-        <button className="btn btn-ghost" type="button" onClick={() => signOut({ callbackUrl: '/' })}>Salir</button>
+        <button className="btn btn-ghost" type="button" onClick={() => signOut({ callbackUrl: `${window.location.origin}/` })}>Salir</button>
       </div>
       <nav className="bottom-nav" aria-label="Navegación del alumno">
         {links.map((link) => (

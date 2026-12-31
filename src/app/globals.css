@@ -23,9 +23,9 @@ html.dark {
   --ink: #f4efe6;
   --muted: #c5ced6;
   --line: #31404c;
-  --brand: #1f8f80;
+  --brand: #0f6e62;
   --brand-dark: #8ee0d2;
-  --accent: #e88955;
+  --accent: #c45424;
   --gold: #e2bf6a;
   --danger: #ff8d84;
   --ok: #7dcea0;
@@ -364,8 +364,8 @@ button, input, select, textarea {
 .btn:hover { transform: translateY(-1px); filter: brightness(1.04); }
 
 @keyframes rise {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: none; }
+  from { transform: translateY(14px); }
+  to { transform: none; }
 }
 
 @keyframes float {
@@ -388,8 +388,112 @@ button, input, select, textarea {
   to { transform: translateX(-50%); }
 }
 
+.tutor-panel { padding: 16px; display: grid; gap: 12px; }
+.tutor-thread { display: grid; gap: 10px; max-height: 42vh; overflow: auto; padding-bottom: 8px; }
+.tutor-compose { display: flex; gap: 8px; }
+.bubble { padding: 12px; border-radius: 16px; background: var(--bg); }
+.bubble.user { background: rgba(212, 101, 47, 0.12); }
+.bubble p { white-space: pre-wrap; margin-bottom: 8px; }
+
+.voice-stage {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 18px 12px 8px;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--brand) 18%, transparent), transparent 58%),
+    var(--bg);
+}
+
+.voice-orb {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.voice-core {
+  position: absolute;
+  inset: 16px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--brand);
+  color: white;
+  font-size: 28px;
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--brand) 35%, transparent);
+}
+
+.voice-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--brand) 55%, transparent);
+  opacity: 0;
+}
+
+.voice-stage.listening .voice-ring,
+.voice-stage.speaking .voice-ring,
+.voice-stage.thinking .voice-ring {
+  animation: voice-ring 1.4s ease-out infinite;
+}
+
+.voice-stage.listening .voice-ring.delay,
+.voice-stage.speaking .voice-ring.delay { animation-delay: 0.45s; }
+
+.voice-stage.thinking .voice-core { animation: voice-think 1.1s ease-in-out infinite; }
+.voice-stage.listening .voice-core { background: var(--accent); }
+
+.voice-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 28px;
+}
+
+.voice-bars i {
+  width: 5px;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--brand);
+  opacity: 0.35;
+}
+
+.voice-stage.listening .voice-bars i,
+.voice-stage.speaking .voice-bars i,
+.voice-stage.thinking .voice-bars i {
+  opacity: 1;
+  animation: voice-bar 0.7s ease-in-out infinite;
+}
+
+.voice-note {
+  margin: 0;
+  min-height: 24px;
+  text-align: center;
+  color: var(--muted);
+}
+
+@keyframes voice-ring {
+  from { transform: scale(0.72); opacity: 0.8; }
+  to { transform: scale(1.18); opacity: 0; }
+}
+
+@keyframes voice-bar {
+  0%, 100% { height: 8px; }
+  50% { height: 26px; }
+}
+
+@keyframes voice-think {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(0.92); }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .orb, .lesson-card, .course-track, .live-chip i, .live-pill i, .reveal, .btn, .benefit-card, .lesson-step, .lesson-meter span {
+  .orb, .lesson-card, .course-track, .live-chip i, .live-pill i, .reveal, .btn, .benefit-card, .lesson-step, .lesson-meter span, .voice-ring, .voice-core, .voice-bars i {
     animation: none !important;
     transition: none !important;
   }

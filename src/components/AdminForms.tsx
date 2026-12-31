@@ -45,6 +45,59 @@ export function CourseAdminForm() {
   );
 }
 
+export function ContentAdminForm({ modules }: { modules: { id: string; label: string }[] }) {
+  const router = useRouter();
+  const [message, setMessage] = useState('');
+  const [body, setBody] = useState('');
+
+  async function onFile(file: File | undefined) {
+    if (!file) return;
+    if (file.size > 200_000) {
+      setMessage('El archivo debe pesar menos de 200 KB.');
+      return;
+    }
+    const text = await file.text();
+    setBody(text.slice(0, 8000));
+    setMessage('Archivo cargado. Revisa el texto y guarda la lección.');
+  }
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formEl = event.currentTarget;
+    const form = new FormData(formEl);
+    try {
+      await send('/api/admin/contents', {
+        moduleId: form.get('moduleId'),
+        title: form.get('title'),
+        body,
+        url: form.get('url'),
+      });
+      setMessage('Lección guardada. El tutor ya puede usarla.');
+      setBody('');
+      formEl.reset();
+      router.refresh();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Error');
+    }
+  }
+
+  return (
+    <form className="card" onSubmit={onSubmit} style={{ padding: 16, display: 'grid', gap: 8 }}>
+      <h2>Subir lección al temario</h2>
+      <p className="muted">Pega el texto o sube un archivo .txt o .md. El tutor usa este contenido para responder al alumno.</p>
+      <select className="field" name="moduleId" required>
+        {modules.map((mod) => <option key={mod.id} value={mod.id}>{mod.label}</option>)}
+      </select>
+      <input className="field" name="title" placeholder="Título de la lección" required />
+      <input className="field" type="file" accept=".txt,.md,text/plain,text/markdown" onChange={(event) => onFile(event.target.files?.[0])} />
+      <textarea className="field" rows={8} value={body} onChange={(event) => setBody(event.target.value)} maxLength={8000} placeholder="Explicación, ejemplos y frases de la lección" required />
+      <input className="field" name="url" placeholder="https://www.youtube.com/... o enlace de Drive" />
+      <button className="btn btn-primary" type="submit">Guardar lección</button>
+      {message ? <p>{message}</p> : null}
+    </form>
+  );
+}
+
 export function ModuleAdminForm({ courses }: { courses: { id: string; title: string }[] }) {
   const router = useRouter();
   const [message, setMessage] = useState('');
@@ -65,14 +118,15 @@ export function ModuleAdminForm({ courses }: { courses: { id: string; title: str
 
   return (
     <form className="card" onSubmit={onSubmit} style={{ padding: 16, display: 'grid', gap: 8 }}>
-      <h2>Agregar temario y enlace</h2>
+      <h2>Agregar módulo al temario</h2>
+      <p className="muted">Crea el módulo y, si quieres, su primera lección. Después puedes subir más lecciones.</p>
       <select className="field" name="courseId" required>
         {courses.map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}
       </select>
       <input className="field" name="title" placeholder="Módulo del temario" required />
       <input className="field" name="goal" placeholder="Meta del módulo" required />
       <input className="field" name="contentTitle" placeholder="Título del contenido" />
-      <input className="field" name="contentBody" placeholder="Explicación corta" />
+      <textarea className="field" name="contentBody" rows={5} placeholder="Explicación, ejemplos y frases de la primera lección" />
       <input className="field" name="contentUrl" placeholder="https://www.youtube.com/..." />
       <button className="btn btn-primary" type="submit">Guardar temario</button>
       {message ? <p>{message}</p> : null}
