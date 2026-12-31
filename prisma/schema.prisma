@@ -7,121 +7,266 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum Plan {
-  FREE
-  PREMIUM
-}
-
 enum Role {
-  USER
+  STUDENT
   ADMIN
 }
 
-enum LessonLevel {
-  BEGINNER
-  INTERMEDIATE
-  ADVANCED
+enum Membership {
+  TRIAL
+  VIP
+  SILVER
+  GOLD
 }
 
-enum LessonCategory {
-  GENERAL
-  CALL_CENTER
-  CC_INTERVIEW
+enum Modality {
+  PRESENCIAL
+  ONLINE
 }
 
-enum PracticeSessionStatus {
-  ACTIVE
-  COMPLETED
+enum ContentKind {
+  LINK
+  VIDEO
+  PDF
+  ARTICLE
+  AUDIO
+}
+
+enum ExamStatus {
+  DRAFT
+  PUBLISHED
+}
+
+model Academy {
+  id          String   @id @default("academy")
+  name        String
+  tagline     String
+  city        String
+  country     String
+  whatsapp    String
+  email       String
+  salesNote   String
+  updatedAt   DateTime @updatedAt
+}
+
+model Branch {
+  id        String  @id @default(cuid())
+  name      String
+  city      String
+  address   String
+  phone     String
+  users     User[]
 }
 
 model User {
-  id             String           @id @default(cuid())
-  email          String           @unique
-  hashedPassword String
-  name           String?
-  plan           Plan             @default(FREE)
-  role           Role             @default(USER)
-  active         Boolean          @default(true)
-  errors         ErrorRecord[]
-  lessonQuestions LessonQuestion[]
-  dailyAiUsages  DailyAiUsage[]
-  practiceSessions InterviewPracticeSession[]
-  streakCurrent  Int              @default(0)
-  lastLoginAt    DateTime         @default(now())
-  createdAt      DateTime         @default(now())
-  updatedAt      DateTime         @updatedAt
+  id               String         @id @default(cuid())
+  email            String         @unique
+  hashedPassword   String
+  name             String
+  phone            String?
+  role             Role           @default(STUDENT)
+  membership       Membership     @default(TRIAL)
+  membershipEndsAt DateTime?
+  modality         Modality       @default(ONLINE)
+  active           Boolean        @default(true)
+  branchId         String?
+  branch           Branch?        @relation(fields: [branchId], references: [id])
+  failedLogins     Int            @default(0)
+  lockedUntil      DateTime?
+  streakCurrent    Int            @default(0)
+  lastSeenAt       DateTime       @default(now())
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  enrollments      Enrollment[]
+  progress         ContentProgress[]
+  attempts         ExamAttempt[]
+  tutorMessages    TutorMessage[]
+  dailyAiUsages    DailyAiUsage[]
+  certificates     Certificate[]
+  practiceSessions PracticeSession[]
 }
 
-model ErrorRecord {
-  id             String   @id @default(cuid())
-  userId         String
-  user           User     @relation(fields: [userId], references: [id])
-  errorKey       String
-  title          String
-  latestFeedback String
-  count          Int      @default(1)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-
-  @@unique([userId, errorKey])
-}
-
-model Lesson {
-  id          String          @id @default(cuid())
-  slug        String          @unique
+model Course {
+  id          String       @id @default(cuid())
+  slug        String       @unique
   title       String
-  description String
-  level       LessonLevel
-  category    LessonCategory
-  order       Int
-  isPremium   Boolean         @default(false)
-  syllabus    Json
-  questions   LessonQuestion[]
-  createdAt   DateTime        @default(now())
-  updatedAt   DateTime        @updatedAt
+  summary     String
+  level       String
+  weeks       Int
+  minMembership Membership @default(TRIAL)
+  published   Boolean      @default(true)
+  sortOrder   Int
+  modules     Module[]
+  exams       Exam[]
+  enrollments Enrollment[]
+  certificates Certificate[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
 }
 
-model LessonQuestion {
-  id         String   @id @default(cuid())
-  lessonId   String
-  userId     String
-  prompt     String
-  answer     String?
-  feedback   String?
-  lesson     Lesson   @relation(fields: [lessonId], references: [id])
-  user       User     @relation(fields: [userId], references: [id])
-  createdAt  DateTime @default(now())
+model Module {
+  id        String    @id @default(cuid())
+  courseId  String
+  course    Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title     String
+  goal      String
+  sortOrder Int
+  contents  Content[]
+}
 
-  @@index([lessonId, userId, createdAt])
+model Content {
+  id          String      @id @default(cuid())
+  moduleId    String
+  module      Module      @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  title       String
+  kind        ContentKind
+  url         String?
+  body        String
+  minutes     Int         @default(15)
+  sortOrder   Int
+  progress    ContentProgress[]
+}
+
+model ContentProgress {
+  id          String   @id @default(cuid())
+  userId      String
+  contentId   String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  content     Content  @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  completedAt DateTime @default(now())
+
+  @@unique([userId, contentId])
+}
+
+model Enrollment {
+  id        String   @id @default(cuid())
+  userId    String
+  courseId  String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, courseId])
+}
+
+model Exam {
+  id           String       @id @default(cuid())
+  courseId     String
+  course       Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title        String
+  instructions String
+  passScore    Int          @default(70)
+  minutes      Int          @default(20)
+  status       ExamStatus   @default(PUBLISHED)
+  questions    Question[]
+  attempts     ExamAttempt[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+}
+
+model Question {
+  id          String @id @default(cuid())
+  examId      String
+  exam        Exam   @relation(fields: [examId], references: [id], onDelete: Cascade)
+  prompt      String
+  options     Json
+  correct     Json
+  explanation String
+  sortOrder   Int
+}
+
+model ExamAttempt {
+  id        String   @id @default(cuid())
+  examId    String
+  userId    String
+  exam      Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  score     Int
+  passed    Boolean
+  answers   Json
+  createdAt DateTime @default(now())
+
+  @@index([userId, examId, createdAt])
+}
+
+model Announcement {
+  id        String   @id @default(cuid())
+  title     String
+  body      String
+  published Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model ClubSession {
+  id        String   @id @default(cuid())
+  title     String
+  coach     String
+  startsAt  DateTime
+  modality  Modality
+  seats     Int
+  joinUrl   String?
+}
+
+model Lead {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String
+  email     String
+  city      String
+  interest  String
+  createdAt DateTime @default(now())
+}
+
+model Certificate {
+  id        String   @id @default(cuid())
+  userId    String
+  courseId  String
+  code      String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  issuedAt  DateTime @default(now())
+
+  @@unique([userId, courseId])
+}
+
+model TutorMessage {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      String
+  content   String
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
 }
 
 model DailyAiUsage {
-  id        String   @id @default(cuid())
-  userId    String
-  user      User     @relation(fields: [userId], references: [id])
-  dayKey    String
-  count     Int      @default(0)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dayKey String
+  count  Int    @default(0)
 
   @@unique([userId, dayKey])
-  @@index([dayKey])
 }
 
-model InterviewPracticeSession {
-  id              String                @id @default(cuid())
-  userId          String
-  user            User                  @relation(fields: [userId], references: [id])
-  scenarioId      String
-  status          PracticeSessionStatus @default(ACTIVE)
-  aiResponsesCount Int                  @default(0)
-  errorTally      Json
-  latestCorrections Json
-  finalFeedback   String?
-  completedAt     DateTime?
-  createdAt       DateTime              @default(now())
-  updatedAt       DateTime              @updatedAt
+model PracticeSession {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scenario  String
+  transcript Json
+  feedback  String?
+  createdAt DateTime @default(now())
+}
 
-  @@index([userId, scenarioId, status])
-  @@index([userId, status, updatedAt])
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  action    String
+  detail    String
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
 }

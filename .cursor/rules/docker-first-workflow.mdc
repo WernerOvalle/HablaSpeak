@@ -9,9 +9,9 @@ alwaysApply: true
 - No usar `npm install`, `npm run dev`, `prisma migrate`, o `node prisma/seed.js` directamente en la maquina host.
 - Para operaciones de app usa contenedor:
   - `docker compose up --build`
-  - `docker compose exec hablaspeak npm run <script>`
+  - `docker compose exec hablacampus pnpm <script>`
 - Para operaciones de Prisma usa contenedor:
-  - `docker compose exec hablaspeak npx prisma migrate dev`
-  - `docker compose exec hablaspeak npx prisma db seed`
+  - `docker compose exec hablacampus pnpm exec prisma migrate deploy`
+  - `docker compose exec hablacampus pnpm db:seed`
 - Si el usuario no pide otra cosa, todos los comandos de build/test/seed deben ejecutarse con Docker.
 - Si Docker no esta activo, primero indicar el comando de arranque con Docker en lugar de proponer instalacion local.

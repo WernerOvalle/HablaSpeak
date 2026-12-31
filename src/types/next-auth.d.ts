@@ -7,9 +7,8 @@ declare module 'next-auth' {
       id: string;
       email: string;
       name?: string | null;
-      isPremium: boolean;
-      isAdmin?: boolean;
       role?: string;
+      membership?: string;
     };
   }
 
@@ -17,17 +16,15 @@ declare module 'next-auth' {
     id: string;
     email: string;
     name?: string | null;
-    isPremium: boolean;
-    isAdmin?: boolean;
     role?: string;
+    membership?: string;
   }
 }
 
 declare module 'next-auth/jwt' {
   interface JWT {
     id?: string;
-    isPremium?: boolean;
-    isAdmin?: boolean;
     role?: string;
+    membership?: string;
   }
 }

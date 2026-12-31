@@ -1,0 +1,65 @@
+'use client';
+
+import { FormEvent, useState } from 'react';
+import { useRouter } from 'next/navigation';
+
+type Question = { id: string; prompt: string; options: string[] };
+
+export function ExamForm({ examId, questions }: { examId: string; questions: Question[] }) {
+  const router = useRouter();
+  const [result, setResult] = useState<{ score: number; passed: boolean; review: { prompt: string; explanation: string; ok: boolean }[] } | null>(null);
+  const [error, setError] = useState('');
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const answers: Record<string, string> = {};
+    for (const question of questions) {
+      answers[question.id] = String(form.get(question.id) || '');
+    }
+    const res = await fetch(`/api/exams/${examId}/submit`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ answers }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setError(data.error || 'No se pudo calificar.');
+      return;
+    }
+    setResult(data);
+    router.refresh();
+  }
+
+  if (result) {
+    return (
+      <section className="card" style={{ padding: 18 }}>
+        <h2>{result.passed ? 'Aprobado' : 'Sigue practicando'}: {result.score}%</h2>
+        {result.review.map((item) => (
+          <article key={item.prompt} style={{ marginBottom: 12 }}>
+            <strong>{item.ok ? 'Bien' : 'Revisar'}: {item.prompt}</strong>
+            <p className="muted">{item.explanation}</p>
+          </article>
+        ))}
+      </section>
+    );
+  }
+
+  return (
+    <form onSubmit={onSubmit} style={{ display: 'grid', gap: 16 }}>
+      {questions.map((question, index) => (
+        <fieldset key={question.id} className="card" style={{ padding: 16, border: '1px solid var(--line)' }}>
+          <p style={{ marginTop: 0 }}><strong>{index + 1}. {question.prompt}</strong></p>
+          {question.options.map((option) => (
+            <label key={option} style={{ display: 'flex', gap: 10, marginTop: 10, alignItems: 'center', minHeight: 44 }}>
+              <input type="radio" name={question.id} value={option} required style={{ width: 20, height: 20 }} />
+              {option}
+            </label>
+          ))}
+        </fieldset>
+      ))}
+      <button className="btn btn-primary" type="submit">Entregar examen</button>
+      {error ? <p style={{ color: 'var(--danger)' }}>{error}</p> : null}
+    </form>
+  );
+}
