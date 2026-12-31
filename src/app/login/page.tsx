@@ -24,8 +24,12 @@ function LoginForm() {
       redirect: false,
     });
     setLoading(false);
+    if (result?.error === 'MEMBERSHIP_INACTIVE') {
+      setError('Tu membresía está inactiva. Pide a administración que la active.');
+      return;
+    }
     if (!result?.ok) {
-      setError('Correo o contraseña incorrectos, o la cuenta está pausada.');
+      setError('Correo o contraseña incorrectos.');
       return;
     }
     const next = params.get('next');
@@ -38,14 +42,15 @@ function LoginForm() {
       <PublicHeader />
       <section className="shell" style={{ maxWidth: 480, paddingBottom: 48 }}>
         <h1>Entrar al campus</h1>
-        <p className="muted">Entra con el correo y la contraseña de tu academia.</p>
+        <p className="muted">Entra con el usuario y la contraseña que te dio tu academia.</p>
+        {params.get('membresia') === 'pendiente' ? <p>Tu solicitud quedó registrada. Administración debe activar tu membresía antes de entrar.</p> : null}
         <form className="card" onSubmit={onSubmit} style={{ padding: 20, display: 'grid', gap: 12 }}>
-          <label><span className="label">Correo</span><input className="field" name="email" type="email" required /></label>
+          <label><span className="label">Usuario</span><input className="field" name="email" type="email" autoComplete="username" required /></label>
           <label><span className="label">Contraseña</span><input className="field" name="password" type="password" required /></label>
           <button className="btn btn-primary" disabled={loading} type="submit">{loading ? 'Entrando…' : 'Entrar'}</button>
           {error ? <p style={{ color: 'var(--danger)' }}>{error}</p> : null}
         </form>
-        <p style={{ marginTop: 16 }}>¿Primera vez? <Link href="/register"><strong>Crear cuenta de alumno</strong></Link></p>
+        <p style={{ marginTop: 16 }}>Si aún no tienes usuario, pídelo a tu academia. <Link href="/asesoria"><strong>Pedir información</strong></Link></p>
       </section>
     </main>
   );

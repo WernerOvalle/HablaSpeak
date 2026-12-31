@@ -6,6 +6,8 @@ const scenarios = [
   { id: 'opening', title: 'Apertura de llamada', prompt: 'Hello, I need help with my account. I cannot log in.' },
   { id: 'billing', title: 'Cobro no reconocido', prompt: 'There is a charge on my bill that I do not recognize.' },
   { id: 'interview', title: 'Entrevista de trabajo', prompt: 'Tell me about yourself and why you want this job.' },
+  { id: 'email', title: 'Correo de trabajo', prompt: 'Write a short email to confirm a meeting on Thursday at 3 p.m.' },
+  { id: 'sales', title: 'Seguimiento de venta', prompt: 'The customer asks if there is a cheaper option and wants a follow-up tomorrow.' },
 ];
 
 export function PracticeForm() {

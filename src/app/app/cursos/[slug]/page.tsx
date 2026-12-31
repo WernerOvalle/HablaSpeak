@@ -20,7 +20,7 @@ export default async function CourseDetail({ params }: { params: Promise<{ slug:
   });
   if (!course || !course.published) notFound();
   if (!canAccessCourse(user)) {
-    return <p>Tu cuenta está pausada. Habla con administración.</p>;
+    return <p>Tu membresía está inactiva. Habla con administración.</p>;
   }
 
   const done = await prisma.contentProgress.findMany({

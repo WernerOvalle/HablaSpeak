@@ -146,8 +146,9 @@ export function UserAdminForm() {
   return (
     <form className="card" onSubmit={onSubmit} style={{ padding: 16, display: 'grid', gap: 8 }}>
       <h2>Nuevo alumno</h2>
+      <p className="muted">El alumno entra con este usuario y esta contraseña. La membresía queda activa.</p>
       <input className="field" name="name" placeholder="Nombre" required />
-      <input className="field" name="email" type="email" placeholder="Correo" required />
+      <input className="field" name="email" type="email" placeholder="Usuario o correo" required />
       <input className="field" name="password" type="password" placeholder="Contraseña temporal" required />
       <button className="btn btn-primary" type="submit">Crear alumno</button>
       {message ? <p>{message}</p> : null}

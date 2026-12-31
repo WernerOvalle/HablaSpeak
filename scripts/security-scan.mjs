@@ -47,6 +47,24 @@ results.push(await check('register rejects weak password', async () => {
   if (res.status !== 400) throw new Error(`status ${res.status}`);
 }));
 
+results.push(await check('password change rejects anonymous users', async () => {
+  const res = await fetch(`${base}/api/account/password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: base, 'Sec-Fetch-Site': 'same-origin' },
+    body: JSON.stringify({ currentPassword: 'x', newPassword: 'CampusAdmin#2026', confirmPassword: 'CampusAdmin#2026' }),
+  });
+  if (res.status !== 401) throw new Error(`status ${res.status}`);
+}));
+
+results.push(await check('tutor rejects anonymous users', async () => {
+  const res = await fetch(`${base}/api/tutor`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: base, 'Sec-Fetch-Site': 'same-origin' },
+    body: JSON.stringify({ question: 'Hola' }),
+  });
+  if (res.status !== 401) throw new Error(`status ${res.status}`);
+}));
+
 results.push(await check('exam submit rejects anonymous users', async () => {
   const res = await fetch(`${base}/api/exams/demo/submit`, {
     method: 'POST',

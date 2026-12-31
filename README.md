@@ -2,7 +2,7 @@
 
 Plataforma de inglés para el trabajo, pensada para academias en Guatemala y Centroamérica.
 
-Es un producto B2B: la academia lo usa en su propio servidor. Incluye campus del alumno, panel de administración, cursos, temarios, enlaces de contenido, exámenes, tutor personal y laboratorio de práctica.
+Es un producto B2B: la academia lo usa en su propio servidor. Incluye campus del alumno, panel de administración, cursos, temarios, enlaces de contenido, exámenes, tutor personal y laboratorio de práctica. Administración crea alumnos, activa o desactiva su membresía, y cada alumno puede cambiar su contraseña.
 
 ## Cuentas de demostración
 
@@ -28,5 +28,5 @@ Cambia estas claves antes de vender o publicar.
 
 ## Tutor IA
 
-Si existen `GROQ_API_KEY` u `OPENROUTER_API_KEY`, el tutor usa ese proveedor.
-Si no hay clave, el tutor responde en modo de práctica local para que la demo siga funcionando.
+Si existen `GROQ_API_KEY` u `OPENROUTER_API_KEY`, el tutor usa ese proveedor con llamadas a herramientas del campus: cursos, temario, progreso, exámenes y siguiente lección.
+Si no hay clave, el tutor responde en modo de práctica local y consulta esas mismas herramientas para que la demo siga funcionando.

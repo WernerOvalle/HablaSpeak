@@ -29,6 +29,7 @@ export async function POST(req: Request) {
       name,
       email,
       hashedPassword: hashPassword(password),
+      active: false,
     },
     select: { id: true, email: true },
   });

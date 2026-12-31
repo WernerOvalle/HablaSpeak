@@ -15,6 +15,488 @@ function addDays(days) {
   return date;
 }
 
+const courses = [
+  {
+    slug: 'ingles-desde-cero',
+    title: 'Inglés desde cero',
+    summary: 'Base para hablar en clase y en el trabajo: saludos, rutina, preguntas y presente simple.',
+    level: 'Inicial',
+    weeks: 12,
+    sortOrder: 1,
+    modules: [
+      {
+        title: 'Saludos y presentación',
+        goal: 'Saludar, decir tu nombre y preguntar el nombre de otra persona.',
+        contents: [
+          ['Frases para presentarte', 'ARTICLE', null, 'Hello. My name is María. I am a student. Nice to meet you. What is your name? Practica en voz alta y cambia el nombre.'],
+          ['Video de presentaciones', 'VIDEO', 'https://www.youtube.com/watch?v=0HhKqgCcLDE', 'Mira el video, pausa y repite cada presentación. Luego grábate diciendo la tuya.'],
+        ],
+      },
+      {
+        title: 'Preguntas simples',
+        goal: 'Pedir y dar información básica con what, where y when.',
+        contents: [
+          ['Preguntas de todos los días', 'ARTICLE', null, 'What do you study? Where do you live? When do you start work? Responde con oraciones completas, no solo con yes o no.'],
+          ['Práctica: información personal', 'ARTICLE', null, 'I live in Guatemala City. I study English in the evening. I start class at 6 p.m. Escribe tres preguntas y tres respuestas sobre tu día.'],
+        ],
+      },
+      {
+        title: 'Rutina y presente simple',
+        goal: 'Contar tu día de estudio y de trabajo.',
+        contents: [
+          ['Presente simple en la vida diaria', 'ARTICLE', null, 'I study every morning. She works in the afternoon. Do you practice at night? Recuerda la -s en he, she e it.'],
+          ['Mi rutina de estudio', 'ARTICLE', null, 'After class I review new words. Then I practice with the tutor. On weekends I speak with a partner. Cuenta tu rutina en cinco oraciones.'],
+        ],
+      },
+      {
+        title: 'Números, horas y datos de contacto',
+        goal: 'Decir teléfonos, horas y correos con claridad.',
+        contents: [
+          ['Horas y citas', 'ARTICLE', null, 'The class starts at seven thirty. Can we meet at 3 p.m.? I am free on Friday morning. Practica cinco horas distintas.'],
+          ['Datos de contacto', 'ARTICLE', null, 'My phone number is 5555-1212. My email is maria@example.com. Could you spell your last name? Deletrea tu apellido letra por letra.'],
+        ],
+      },
+    ],
+    exam: {
+      title: 'Examen inicial',
+      questions: [
+        {
+          prompt: 'Choose the correct sentence.',
+          options: ['She work every day.', 'She works every day.', 'She working every day.'],
+          correct: 'She works every day.',
+          explanation: 'En presente simple, la tercera persona lleva -s.',
+        },
+        {
+          prompt: 'How do you ask someone\'s name?',
+          options: ['What is your name?', 'Where is your name?', 'Who name you?'],
+          correct: 'What is your name?',
+          explanation: 'La pregunta natural es What is your name?',
+        },
+        {
+          prompt: 'Choose the best answer to "When do you study?"',
+          options: ['I study at night.', 'I am study night.', 'Study I night.'],
+          correct: 'I study at night.',
+          explanation: 'La respuesta completa usa sujeto, verbo y tiempo.',
+        },
+      ],
+    },
+  },
+  {
+    slug: 'ingles-call-center',
+    title: 'Inglés para call center',
+    summary: 'Apertura de llamada, verificación, empatía, objeciones y cierre profesional.',
+    level: 'Laboral',
+    weeks: 10,
+    sortOrder: 2,
+    modules: [
+      {
+        title: 'Apertura de llamada',
+        goal: 'Saludar, presentarte y ofrecer ayuda.',
+        contents: [
+          ['Frases de apertura', 'ARTICLE', null, 'Thank you for calling. My name is María. How can I help you today? Di la apertura completa, sin saltarte el nombre.'],
+          ['Tono y ritmo', 'ARTICLE', null, 'Speak slowly. Smile while you talk. Pause after the greeting. El cliente debe entender tu nombre en la primera frase.'],
+        ],
+      },
+      {
+        title: 'Verificar datos',
+        goal: 'Confirmar nombre, cuenta y motivo sin sonar brusco.',
+        contents: [
+          ['Preguntas de verificación', 'ARTICLE', null, 'May I have your full name, please? Can you confirm the last four digits? What is the best number to reach you?'],
+          ['Confirmar lo que entendiste', 'ARTICLE', null, 'Just to confirm, the account is under María López. Is that correct? Si hay un error, pide que lo repitan con calma.'],
+        ],
+      },
+      {
+        title: 'Clientes molestos',
+        goal: 'Escuchar, resumir y ofrecer un siguiente paso.',
+        contents: [
+          ['Empatía y resumen', 'ARTICLE', null, 'I am sorry about that. So, if I understand correctly, the internet has been down since this morning. Let me check that for you.'],
+          ['Cuando no sabes la respuesta', 'ARTICLE', null, 'I do not have that information yet. May I place you on a brief hold? I will be right back. Nunca dejes al cliente en silencio.'],
+        ],
+      },
+      {
+        title: 'Cierre de llamada',
+        goal: 'Resumir la solución y despedirte con claridad.',
+        contents: [
+          ['Cerrar con siguiente paso', 'ARTICLE', null, 'I have reset your password. You should receive an email in five minutes. Is there anything else I can help you with?'],
+          ['Guía de práctica en vivo', 'LINK', 'https://zoom.us', 'Usa esta sala cuando tu coach comparta el enlace real de la práctica de llamadas.'],
+        ],
+      },
+    ],
+    exam: {
+      title: 'Examen de apertura',
+      questions: [
+        {
+          prompt: 'What is the best opening line?',
+          options: ['What do you want?', 'Thank you for calling. How can I help you today?', 'Call later.'],
+          correct: 'Thank you for calling. How can I help you today?',
+          explanation: 'La apertura profesional agradece la llamada y ofrece ayuda.',
+        },
+        {
+          prompt: 'A customer is upset. What should you do first?',
+          options: ['Interrupt and give the policy.', 'Listen and summarize the problem.', 'Transfer the call immediately.'],
+          correct: 'Listen and summarize the problem.',
+          explanation: 'Primero escucha y confirma que entendiste el problema.',
+        },
+        {
+          prompt: 'Choose the best closing line.',
+          options: ['Bye.', 'Is there anything else I can help you with?', 'You are done.'],
+          correct: 'Is there anything else I can help you with?',
+          explanation: 'El cierre confirma si el cliente necesita algo más.',
+        },
+      ],
+    },
+  },
+  {
+    slug: 'entrevistas-bilingues',
+    title: 'Entrevistas bilingües',
+    summary: 'Presentación personal, experiencia, fortalezas y preguntas para el reclutador.',
+    level: 'Laboral',
+    weeks: 6,
+    sortOrder: 3,
+    modules: [
+      {
+        title: 'Tell me about yourself',
+        goal: 'Armar una presentación de 30 a 45 segundos.',
+        contents: [
+          ['Estructura de respuesta', 'ARTICLE', null, 'Presente: I am a customer service student. Experiencia: I practiced calls in class. Meta: I want to grow in a bilingual role.'],
+          ['Errores frecuentes', 'ARTICLE', null, 'Di "I am 20 years old", no "I have 20 years". Di "I have experience helping customers", no una lista memorizada sin pausas.'],
+        ],
+      },
+      {
+        title: 'Fortalezas con ejemplo',
+        goal: 'Responder con una cualidad y un ejemplo corto.',
+        contents: [
+          ['Fortaleza más ejemplo', 'ARTICLE', null, 'I stay calm under pressure. For example, in a practice call I listened, summarized the problem, and offered a next step.'],
+          ['Debilidad profesional', 'ARTICLE', null, 'I used to speak too fast. Now I pause and check if the other person understood. Muestra una mejora real.'],
+        ],
+      },
+      {
+        title: 'Preguntas para el reclutador',
+        goal: 'Cerrar la entrevista con una pregunta útil.',
+        contents: [
+          ['Preguntas de cierre', 'ARTICLE', null, 'What does a successful first month look like? What training do new agents receive? Thank you for your time. I am interested in the next step.'],
+        ],
+      },
+    ],
+    exam: {
+      title: 'Examen de entrevista',
+      questions: [
+        {
+          prompt: 'Which answer is more professional?',
+          options: ['I need money.', 'I want to grow in a bilingual customer service role.', 'I do not know.'],
+          correct: 'I want to grow in a bilingual customer service role.',
+          explanation: 'La respuesta debe conectar tu meta con el puesto.',
+        },
+        {
+          prompt: 'Choose the correct sentence.',
+          options: ['I have 22 years.', 'I am 22 years old.', 'I am 22 years.'],
+          correct: 'I am 22 years old.',
+          explanation: 'La edad se dice con to be y years old.',
+        },
+        {
+          prompt: 'What is a good closing question?',
+          options: ['How much vacation do I get on day one?', 'What does success look like in the first month?', 'Can I leave early every Friday?'],
+          correct: 'What does success look like in the first month?',
+          explanation: 'Una buena pregunta de cierre muestra interés en el trabajo.',
+        },
+      ],
+    },
+  },
+  {
+    slug: 'atencion-al-cliente',
+    title: 'Atención al cliente',
+    summary: 'Recibir una solicitud, aclarar el problema y dar una solución clara en inglés.',
+    level: 'Laboral',
+    weeks: 8,
+    sortOrder: 4,
+    modules: [
+      {
+        title: 'Recibir al cliente',
+        goal: 'Saludar en persona o por chat y ofrecer ayuda.',
+        contents: [
+          ['Saludo de servicio', 'ARTICLE', null, 'Good morning. Welcome. How can I help you today? En chat: Hi, thanks for reaching out. How can I help?'],
+          ['Pedir que repitan', 'ARTICLE', null, 'Could you repeat that, please? Did you say the order number is 4821? Pedir claridad es profesional.'],
+        ],
+      },
+      {
+        title: 'Aclarar el problema',
+        goal: 'Hacer preguntas concretas y resumir.',
+        contents: [
+          ['Preguntas útiles', 'ARTICLE', null, 'When did the problem start? Have you tried restarting the device? What would a good solution look like for you?'],
+          ['Resumen del caso', 'ARTICLE', null, 'So, the package arrived late and one item is missing. I will open a case and send you the number.'],
+        ],
+      },
+      {
+        title: 'Dar una solución',
+        goal: 'Explicar el siguiente paso en lenguaje simple.',
+        contents: [
+          ['Explicar el siguiente paso', 'ARTICLE', null, 'I can replace the item or issue a refund. Which option do you prefer? You will receive a confirmation today.'],
+          ['Cuando la solución tarda', 'ARTICLE', null, 'This will take two business days. I will follow up tomorrow morning. Thank you for your patience.'],
+        ],
+      },
+    ],
+    exam: {
+      title: 'Examen de atención al cliente',
+      questions: [
+        {
+          prompt: 'The customer speaks too fast. What do you say?',
+          options: ['Talk slower.', 'Could you repeat that, please?', 'I do not care.'],
+          correct: 'Could you repeat that, please?',
+          explanation: 'Pedir que repitan es claro y cortés.',
+        },
+        {
+          prompt: 'Choose the best summary.',
+          options: ['Problem.', 'So, the package arrived late and one item is missing.', 'You said something.'],
+          correct: 'So, the package arrived late and one item is missing.',
+          explanation: 'El resumen confirma los hechos importantes.',
+        },
+      ],
+    },
+  },
+  {
+    slug: 'correos-y-chat',
+    title: 'Correos y chat de trabajo',
+    summary: 'Mensajes cortos para confirmar citas, pedir información y dar seguimiento.',
+    level: 'Laboral',
+    weeks: 6,
+    sortOrder: 5,
+    modules: [
+      {
+        title: 'Estructura de un correo',
+        goal: 'Escribir saludo, motivo, detalle y cierre.',
+        contents: [
+          ['Plantilla corta', 'ARTICLE', null, 'Hello Ana, I am writing to confirm our meeting on Thursday at 3 p.m. Please let me know if that time still works. Best regards, María.'],
+          ['Asuntos claros', 'ARTICLE', null, 'Usa asuntos como Meeting confirmation o Follow-up on order 4821. Evita asuntos vacíos como Hi o Question.'],
+        ],
+      },
+      {
+        title: 'Chat profesional',
+        goal: 'Responder rápido sin perder cortesía.',
+        contents: [
+          ['Mensajes de chat', 'ARTICLE', null, 'Hi Luis, I received your request. I am checking the order now. I will update you in 10 minutes.'],
+          ['Pedir una acción', 'ARTICLE', null, 'Could you send the invoice, please? Thank you. Un mensaje, una acción.'],
+        ],
+      },
+      {
+        title: 'Seguimiento',
+        goal: 'Escribir de nuevo sin sonar insistente.',
+        contents: [
+          ['Seguimiento amable', 'ARTICLE', null, 'Hello Ana, I am following up on my email from Monday. Please let me know if you need anything else from me. Best regards, María.'],
+        ],
+      },
+    ],
+    exam: {
+      title: 'Examen de correos',
+      questions: [
+        {
+          prompt: 'Which subject line is clearer?',
+          options: ['Hi', 'Meeting confirmation for Thursday', 'Question'],
+          correct: 'Meeting confirmation for Thursday',
+          explanation: 'El asunto debe decir el motivo del correo.',
+        },
+        {
+          prompt: 'Choose the best opening.',
+          options: ['Hello dear,', 'Hello Ana,', 'Hey you,'],
+          correct: 'Hello Ana,',
+          explanation: 'El saludo profesional usa el nombre y una coma.',
+        },
+      ],
+    },
+  },
+  {
+    slug: 'pronunciacion-laboral',
+    title: 'Pronunciación para el trabajo',
+    summary: 'Sonidos clave, ritmo y frases para que te entiendan en una llamada o entrevista.',
+    level: 'Laboral',
+    weeks: 6,
+    sortOrder: 6,
+    modules: [
+      {
+        title: 'Claridad al presentarte',
+        goal: 'Decir tu nombre, puesto y empresa con pausas.',
+        contents: [
+          ['Pausas al hablar', 'ARTICLE', null, 'Hello. / My name is María López. / I am calling about your order. Haz una pausa corta después de cada idea.'],
+          ['Deletrear con claridad', 'ARTICLE', null, 'L as in Lima. O as in Oscar. P as in Papa. Practica deletrear tu apellido despacio.'],
+        ],
+      },
+      {
+        title: 'Sonidos que cambian el sentido',
+        goal: 'Distinguir pares comunes como ship/sheep y live/leave.',
+        contents: [
+          ['Pares mínimos', 'ARTICLE', null, 'ship / sheep, live / leave, full / fool. Escucha, repite y usa cada palabra en una frase corta.'],
+          ['La -ed al final', 'ARTICLE', null, 'worked suena como /t/, played como /d/, wanted como /ɪd/. Di: I worked late. I played the audio. I wanted help.'],
+        ],
+      },
+      {
+        title: 'Frases de reparación',
+        goal: 'Recuperar la conversación cuando no te entienden.',
+        contents: [
+          ['Cuando no te entienden', 'ARTICLE', null, 'Let me say that again. I mean the morning shift. Does that sound clear? Repite con otras palabras, no solo más fuerte.'],
+        ],
+      },
+    ],
+    exam: {
+      title: 'Examen de pronunciación',
+      questions: [
+        {
+          prompt: 'Someone did not understand you. What is the best response?',
+          options: ['Speak much louder only.', 'Let me say that again.', 'Never mind.'],
+          correct: 'Let me say that again.',
+          explanation: 'Repetir con calma ayuda más que solo subir la voz.',
+        },
+        {
+          prompt: 'How should you spell a name on a call?',
+          options: ['Say the letters quickly.', 'Use examples, like L as in Lima.', 'Skip the spelling.'],
+          correct: 'Use examples, like L as in Lima.',
+          explanation: 'Los ejemplos hacen el deletreo más claro.',
+        },
+      ],
+    },
+  },
+  {
+    slug: 'ventas-y-seguimiento',
+    title: 'Ventas y seguimiento',
+    summary: 'Presentar una opción, responder objeciones y dar seguimiento sin presionar.',
+    level: 'Laboral',
+    weeks: 6,
+    sortOrder: 7,
+    modules: [
+      {
+        title: 'Descubrir la necesidad',
+        goal: 'Preguntar antes de ofrecer un producto.',
+        contents: [
+          ['Preguntas de necesidad', 'ARTICLE', null, 'What are you looking for today? What is most important for you: price, speed, or support? Escucha antes de recomendar.'],
+        ],
+      },
+      {
+        title: 'Presentar una opción',
+        goal: 'Recomendar con una razón clara.',
+        contents: [
+          ['Recomendación simple', 'ARTICLE', null, 'Based on what you need, I recommend the monthly plan. It includes support and you can cancel anytime. Would you like the details?'],
+        ],
+      },
+      {
+        title: 'Objeciones y seguimiento',
+        goal: 'Responder una duda y proponer el próximo contacto.',
+        contents: [
+          ['Objeción de precio', 'ARTICLE', null, 'I understand. The basic plan is a lower monthly cost. Would you like me to compare both options?'],
+          ['Seguimiento', 'ARTICLE', null, 'I will call you tomorrow at 10 a.m. to answer any questions. Does that time work for you?'],
+        ],
+      },
+    ],
+    exam: {
+      title: 'Examen de ventas',
+      questions: [
+        {
+          prompt: 'What should you do before recommending a plan?',
+          options: ['Talk only about price.', 'Ask what the customer needs.', 'End the call.'],
+          correct: 'Ask what the customer needs.',
+          explanation: 'Primero entiendes la necesidad y después recomiendas.',
+        },
+        {
+          prompt: 'Choose the best follow-up.',
+          options: ['Buy now or I will hang up.', 'I will call you tomorrow at 10 a.m. Does that time work?', 'You decide later maybe.'],
+          correct: 'I will call you tomorrow at 10 a.m. Does that time work?',
+          explanation: 'El seguimiento propone un momento concreto y pide confirmación.',
+        },
+      ],
+    },
+  },
+];
+
+async function syncCourse(courseData, studentId) {
+  const course = await prisma.course.upsert({
+    where: { slug: courseData.slug },
+    update: {
+      title: courseData.title,
+      summary: courseData.summary,
+      level: courseData.level,
+      weeks: courseData.weeks,
+      minMembership: 'TRIAL',
+      sortOrder: courseData.sortOrder,
+      published: true,
+    },
+    create: {
+      slug: courseData.slug,
+      title: courseData.title,
+      summary: courseData.summary,
+      level: courseData.level,
+      weeks: courseData.weeks,
+      minMembership: 'TRIAL',
+      sortOrder: courseData.sortOrder,
+    },
+  });
+
+  const existingModules = await prisma.module.findMany({
+    where: { courseId: course.id },
+    orderBy: { sortOrder: 'asc' },
+    select: { title: true },
+  });
+  const currentTitles = existingModules.map((item) => item.title).join('|');
+  const wantedTitles = courseData.modules.map((item) => item.title).join('|');
+  if (currentTitles !== wantedTitles) {
+    await prisma.module.deleteMany({ where: { courseId: course.id } });
+    for (const [index, mod] of courseData.modules.entries()) {
+      const created = await prisma.module.create({
+        data: { courseId: course.id, title: mod.title, goal: mod.goal, sortOrder: index + 1 },
+      });
+      for (const [contentIndex, content] of mod.contents.entries()) {
+        await prisma.content.create({
+          data: {
+            moduleId: created.id,
+            title: content[0],
+            kind: content[1],
+            url: content[2],
+            body: content[3],
+            sortOrder: contentIndex + 1,
+          },
+        });
+      }
+    }
+  }
+
+  const existingExam = await prisma.exam.findFirst({
+    where: { courseId: course.id },
+    orderBy: { createdAt: 'asc' },
+  });
+  const exam = existingExam
+    ? await prisma.exam.update({
+        where: { id: existingExam.id },
+        data: {
+          title: courseData.exam.title,
+          instructions: 'Elige una respuesta. Tienes 3 intentos. El mínimo para aprobar es 70%.',
+          status: 'PUBLISHED',
+        },
+      })
+    : await prisma.exam.create({
+        data: {
+          courseId: course.id,
+          title: courseData.exam.title,
+          instructions: 'Elige una respuesta. Tienes 3 intentos. El mínimo para aprobar es 70%.',
+        },
+      });
+
+  await prisma.question.deleteMany({ where: { examId: exam.id } });
+  for (const [index, question] of courseData.exam.questions.entries()) {
+    await prisma.question.create({
+      data: {
+        examId: exam.id,
+        prompt: question.prompt,
+        options: question.options,
+        correct: question.correct,
+        explanation: question.explanation,
+        sortOrder: index + 1,
+      },
+    });
+  }
+
+  await prisma.enrollment.upsert({
+    where: { userId_courseId: { userId: studentId, courseId: course.id } },
+    update: {},
+    create: { userId: studentId, courseId: course.id },
+  });
+}
+
 async function main() {
   const adminEmail = (process.env.ADMIN_EMAIL || 'admin@hablacampus.demo').toLowerCase();
   const adminPassword = process.env.ADMIN_PASSWORD || 'CampusAdmin#2026!';
@@ -57,8 +539,7 @@ async function main() {
       name: 'Dirección HablaCampus',
       hashedPassword: hashPassword(adminPassword),
       role: 'ADMIN',
-      membership: 'GOLD',
-      membershipEndsAt: addDays(400),
+      active: true,
     },
   });
 
@@ -66,8 +547,6 @@ async function main() {
     where: { email: studentEmail },
     update: {
       hashedPassword: hashPassword(studentPassword),
-      membership: 'GOLD',
-      membershipEndsAt: addDays(330),
       active: true,
       branchId: 'campus-central',
       name: 'María López',
@@ -76,177 +555,15 @@ async function main() {
       email: studentEmail,
       name: 'María López',
       hashedPassword: hashPassword(studentPassword),
-      membership: 'GOLD',
-      membershipEndsAt: addDays(330),
+      active: true,
       modality: 'PRESENCIAL',
       branchId: 'campus-central',
       streakCurrent: 6,
     },
   });
 
-  const courses = [
-    {
-      slug: 'ingles-desde-cero',
-      title: 'Inglés desde cero',
-      summary: 'Ruta inicial para hablar con seguridad: saludos, rutina, preguntas y presente simple.',
-      level: 'Inicial',
-      weeks: 12,
-      minMembership: 'TRIAL',
-      sortOrder: 1,
-      modules: [
-        {
-          title: 'Primeras conversaciones',
-          goal: 'Saludar, presentarte y hacer preguntas simples.',
-          contents: [
-            ['Saludos de trabajo', 'ARTICLE', null, 'Practica: Hello, my name is María. I am ready to start. Nice to meet you.'],
-            ['Video de práctica oral', 'VIDEO', 'https://www.youtube.com/watch?v=0HhKqgCcLDE', 'Mira el video y repite en voz alta las presentaciones.'],
-          ],
-        },
-        {
-          title: 'Rutina y presente simple',
-          goal: 'Contar tu día de estudio y de trabajo.',
-          contents: [
-            ['Present simple en la vida diaria', 'ARTICLE', null, 'I study every morning. She works in the afternoon. Do you practice at night?'],
-          ],
-        },
-      ],
-      exam: {
-        title: 'Examen inicial',
-        prompt: 'Choose the correct sentence.',
-        options: ['She work every day.', 'She works every day.', 'She working every day.'],
-        correct: 'She works every day.',
-        explanation: 'En presente simple, la tercera persona lleva -s.',
-      },
-    },
-    {
-      slug: 'ingles-call-center',
-      title: 'Inglés para call center',
-      summary: 'Apertura de llamada, empatía, objeciones y cierre profesional.',
-      level: 'Laboral',
-      weeks: 10,
-      minMembership: 'TRIAL',
-      sortOrder: 2,
-      modules: [
-        {
-          title: 'Apertura de llamada',
-          goal: 'Saludar, presentarte y confirmar el motivo.',
-          contents: [
-            ['Frases de apertura', 'ARTICLE', null, 'Thank you for calling. My name is María. How can I help you today?'],
-            ['Guía de Zoom para laboratorio', 'LINK', 'https://zoom.us', 'Usa esta sala de práctica cuando tu coach comparta el enlace real de la sede.'],
-          ],
-        },
-        {
-          title: 'Clientes molestos',
-          goal: 'Escuchar, resumir y ofrecer un siguiente paso.',
-          contents: [
-            ['Empatía y resumen', 'ARTICLE', null, 'I am sorry about that. So, if I understand correctly, the internet has been down since this morning.'],
-          ],
-        },
-      ],
-      exam: {
-        title: 'Examen de apertura',
-        prompt: 'What is the best opening line?',
-        options: ['What do you want?', 'Thank you for calling. How can I help you today?', 'Call later.'],
-        correct: 'Thank you for calling. How can I help you today?',
-        explanation: 'La apertura profesional agradece la llamada y ofrece ayuda.',
-      },
-    },
-    {
-      slug: 'entrevistas-bilingues',
-      title: 'Entrevistas bilingües',
-      summary: 'Presentación personal, fortalezas y respuestas para reclutadores de call center.',
-      level: 'Laboral',
-      weeks: 6,
-      minMembership: 'TRIAL',
-      sortOrder: 3,
-      modules: [
-        {
-          title: 'Tell me about yourself',
-          goal: 'Armar una presentación de 30 segundos.',
-          contents: [
-            ['Estructura de respuesta', 'ARTICLE', null, 'I am a reliable person. I learn fast, and I enjoy helping customers in English.'],
-          ],
-        },
-      ],
-      exam: {
-        title: 'Examen de entrevista',
-        prompt: 'Which answer is more professional?',
-        options: ['I need money.', 'I want to grow in a bilingual customer service role.', 'I do not know.'],
-        correct: 'I want to grow in a bilingual customer service role.',
-        explanation: 'La respuesta debe conectar tu meta con el puesto.',
-      },
-    },
-  ];
-
   for (const courseData of courses) {
-    const course = await prisma.course.upsert({
-      where: { slug: courseData.slug },
-      update: {
-        title: courseData.title,
-        summary: courseData.summary,
-        level: courseData.level,
-        weeks: courseData.weeks,
-        minMembership: courseData.minMembership,
-        sortOrder: courseData.sortOrder,
-        published: true,
-      },
-      create: {
-        slug: courseData.slug,
-        title: courseData.title,
-        summary: courseData.summary,
-        level: courseData.level,
-        weeks: courseData.weeks,
-        minMembership: courseData.minMembership,
-        sortOrder: courseData.sortOrder,
-      },
-    });
-
-    const existingModules = await prisma.module.count({ where: { courseId: course.id } });
-    if (existingModules === 0) {
-      for (const [index, mod] of courseData.modules.entries()) {
-        const created = await prisma.module.create({
-          data: { courseId: course.id, title: mod.title, goal: mod.goal, sortOrder: index + 1 },
-        });
-        for (const [contentIndex, content] of mod.contents.entries()) {
-          await prisma.content.create({
-            data: {
-              moduleId: created.id,
-              title: content[0],
-              kind: content[1],
-              url: content[2],
-              body: content[3],
-              sortOrder: contentIndex + 1,
-            },
-          });
-        }
-      }
-    }
-
-    const existingExam = await prisma.exam.findFirst({ where: { courseId: course.id, title: courseData.exam.title } });
-    if (!existingExam) {
-      await prisma.exam.create({
-        data: {
-          courseId: course.id,
-          title: courseData.exam.title,
-          instructions: 'Elige una respuesta. Tienes 3 intentos. El mínimo para aprobar es 70%.',
-          questions: {
-            create: {
-              prompt: courseData.exam.prompt,
-              options: courseData.exam.options,
-              correct: courseData.exam.correct,
-              explanation: courseData.exam.explanation,
-              sortOrder: 1,
-            },
-          },
-        },
-      });
-    }
-
-    await prisma.enrollment.upsert({
-      where: { userId_courseId: { userId: student.id, courseId: course.id } },
-      update: {},
-      create: { userId: student.id, courseId: course.id },
-    });
+    await syncCourse(courseData, student.id);
   }
 
   if ((await prisma.announcement.count()) === 0) {
@@ -271,7 +588,7 @@ async function main() {
     });
   }
 
-  console.log('Seed listo', { admin: admin.email, student: student.email });
+  console.log('Seed listo', { admin: admin.email, student: student.email, courses: courses.length });
 }
 
 main()

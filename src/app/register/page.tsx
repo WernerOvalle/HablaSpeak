@@ -27,7 +27,7 @@ export default function RegisterPage() {
       setError(data.error || 'No se pudo crear la cuenta.');
       return;
     }
-    router.push('/login');
+    router.push('/login?membresia=pendiente');
   }
 
   return (

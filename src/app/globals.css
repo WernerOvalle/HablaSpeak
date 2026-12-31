@@ -21,16 +21,21 @@ html.dark {
   --bg: #10161c;
   --bg-elev: #182128;
   --ink: #f4efe6;
-  --muted: #b7c0c8;
-  --line: #2a3640;
-  --brand: #3dbaa8;
-  --brand-dark: #7ad4c6;
-  --accent: #f0a070;
+  --muted: #c5ced6;
+  --line: #31404c;
+  --brand: #1f8f80;
+  --brand-dark: #8ee0d2;
+  --accent: #e88955;
   --gold: #e2bf6a;
+  --danger: #ff8d84;
+  --ok: #7dcea0;
   --shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
 }
 
 * { box-sizing: border-box; }
+
+html { color-scheme: light; }
+html.dark { color-scheme: dark; }
 
 html, body {
   margin: 0;
@@ -205,4 +210,187 @@ button, input, select, textarea {
 .cards-3, .cards-2, .split {
   display: grid;
   gap: 16px;
+}
+
+.landing {
+  position: relative;
+  overflow: hidden;
+  padding-bottom: 24px;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(42px);
+  opacity: 0.38;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.orb-a {
+  width: 280px;
+  height: 280px;
+  left: -80px;
+  top: 80px;
+  background: color-mix(in srgb, var(--brand) 55%, transparent);
+  animation: drift 14s ease-in-out infinite;
+}
+
+.orb-b {
+  width: 240px;
+  height: 240px;
+  right: -60px;
+  top: 220px;
+  background: color-mix(in srgb, var(--accent) 45%, transparent);
+  animation: drift 16s ease-in-out infinite reverse;
+}
+
+.landing > :not(.orb) { position: relative; z-index: 1; }
+
+.landing-hero { padding: 28px 0 28px; }
+
+.landing-hero h1 {
+  font-size: clamp(40px, 7vw, 72px);
+  line-height: 0.95;
+  margin: 16px 0;
+}
+
+.hero-copy { font-size: 20px; max-width: 560px; }
+.hero-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+.hero-stat { margin-top: 28px; }
+.hero-stat strong { font-size: 28px; }
+
+.live-chip, .live-pill {
+  gap: 8px;
+}
+
+.live-chip i, .live-pill i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+  display: inline-block;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+.live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--brand-dark);
+}
+
+.lesson-card { padding: 22px; animation: float 5.5s ease-in-out infinite; }
+.lesson-top { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.lesson-card h2 { margin: 12px 0 4px; }
+.lesson-steps { display: grid; gap: 10px; margin-top: 16px; }
+
+.lesson-step {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--bg);
+  transition: transform 0.35s ease, background 0.35s ease, box-shadow 0.35s ease;
+}
+
+.lesson-step small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.lesson-step.active {
+  transform: translateX(4px);
+  background: color-mix(in srgb, var(--brand) 14%, var(--bg));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 35%, transparent);
+}
+
+.lesson-step.done { opacity: 0.78; }
+
+.lesson-meter {
+  margin-top: 14px;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.lesson-meter span {
+  display: block;
+  height: 100%;
+  background: var(--brand);
+  transition: width 0.45s ease;
+}
+
+.lesson-streak { margin: 16px 0 0; }
+
+.course-marquee {
+  overflow: hidden;
+  margin: 8px 0 28px;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.course-track {
+  display: flex;
+  gap: 10px;
+  width: max-content;
+  animation: marquee 28s linear infinite;
+}
+
+.course-track span {
+  border: 1px solid var(--line);
+  background: var(--bg-elev);
+  border-radius: 999px;
+  padding: 10px 16px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.landing-benefits { padding-bottom: 48px; }
+.benefit-card { padding: 20px; transition: transform 0.25s ease, box-shadow 0.25s ease; }
+.benefit-card:hover { transform: translateY(-4px); }
+
+.reveal { animation: rise 0.7s ease both; }
+.delay-1 { animation-delay: 0.08s; }
+.delay-2 { animation-delay: 0.16s; }
+.delay-3 { animation-delay: 0.24s; }
+
+.btn { transition: transform 0.18s ease, filter 0.18s ease; }
+.btn:hover { transform: translateY(-1px); filter: brightness(1.04); }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes drift {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(18px, -16px); }
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.35); opacity: 0.55; }
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb, .lesson-card, .course-track, .live-chip i, .live-pill i, .reveal, .btn, .benefit-card, .lesson-step, .lesson-meter span {
+    animation: none !important;
+    transition: none !important;
+  }
 }

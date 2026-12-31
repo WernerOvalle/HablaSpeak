@@ -21,13 +21,16 @@ export const authOptions: NextAuthOptions = {
         if (!email || !password) return null;
 
         const user = await prisma.user.findUnique({ where: { email } });
-        if (!user || !user.active) return null;
+        if (!user) return null;
 
         if (user.lockedUntil && user.lockedUntil.getTime() > Date.now()) {
           return null;
         }
 
         const valid = verifyPassword(password, user.hashedPassword);
+        if (valid && !user.active && user.role !== 'ADMIN') {
+          throw new Error('MEMBERSHIP_INACTIVE');
+        }
         if (!valid) {
           const failedLogins = user.failedLogins + 1;
           await prisma.user.update({
