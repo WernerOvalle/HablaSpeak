@@ -10,9 +10,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   return (
     <div className="shell" style={{ padding: '20px 0 40px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+      <div className="campus-header">
         <h1 className="display">Panel de la academia</h1>
-        <ThemeToggle />
+        <div className="desktop-only">
+          <ThemeToggle />
+        </div>
       </div>
       <AdminNav />
       {children}

@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { ContentAdminForm, CourseAdminForm, ModuleAdminForm } from '@/components/AdminForms';
+import { contentKindLabel } from '@/lib/content-label';
 
 export default async function AdminCoursesPage() {
   const courses = await prisma.course.findMany({
@@ -24,7 +25,7 @@ export default async function AdminCoursesPage() {
               <strong>{mod.title}</strong>
               <p className="muted">{mod.goal}</p>
               {mod.contents.map((content) => (
-                <p key={content.id}>{content.title} · {content.kind}</p>
+                <p key={content.id}>{content.title} · {contentKindLabel(content.kind)}</p>
               ))}
             </section>
           ))}

@@ -84,7 +84,7 @@ export function ContentAdminForm({ modules }: { modules: { id: string; label: st
   return (
     <form className="card" onSubmit={onSubmit} style={{ padding: 16, display: 'grid', gap: 8 }}>
       <h2>Subir lección al temario</h2>
-      <p className="muted">Pega el texto o sube un archivo .txt o .md. El tutor usa este contenido para responder al alumno.</p>
+      <p className="muted">Pega el texto o sube un archivo de la lección. El tutor usa este contenido para responder al alumno.</p>
       <select className="field" name="moduleId" required>
         {modules.map((mod) => <option key={mod.id} value={mod.id}>{mod.label}</option>)}
       </select>
