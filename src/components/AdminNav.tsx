@@ -8,6 +8,7 @@ import { CampusMenu } from './CampusMenu';
 const links = [
   ['/admin', 'Dashboard'],
   ['/admin/cursos', 'Cursos'],
+  ['/admin/niveles', 'Niveles'],
   ['/admin/examenes', 'Exámenes'],
   ['/admin/usuarios', 'Usuarios'],
   ['/admin/progreso', 'Progreso'],

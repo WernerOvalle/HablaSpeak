@@ -108,6 +108,7 @@ results.push(await check('admin api rejects anonymous users', async () => {
     '/api/admin/leads',
     '/api/admin/audit',
     '/api/admin/announcements',
+    '/api/admin/levels',
   ];
   for (const path of paths) {
     const res = await fetch(`${base}${path}`);
@@ -217,6 +218,16 @@ results.push(await check('student cannot change membership or reset passwords', 
     body: JSON.stringify({ active: false }),
   });
   if (membership.status !== 403) throw new Error(`membership status ${membership.status}`);
+  const level = await authed(student.jar, `/api/admin/users/${studentId}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ level: 'Avanzado' }),
+  });
+  if (level.status !== 403) throw new Error(`level status ${level.status}`);
+  const createLevel = await authed(student.jar, '/api/admin/levels', {
+    method: 'POST',
+    body: JSON.stringify({ name: 'Nivel oculto' }),
+  });
+  if (createLevel.status !== 403) throw new Error(`create level status ${createLevel.status}`);
   const reset = await authed(student.jar, `/api/admin/users/${studentId}/password`, {
     method: 'POST',
     body: JSON.stringify({ password: 'CampusTemp#2026', confirmPassword: 'CampusTemp#2026' }),

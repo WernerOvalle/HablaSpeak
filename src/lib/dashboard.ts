@@ -1,5 +1,7 @@
 import { prisma } from './prisma';
 import { courseProgress } from './progress';
+import { normalizeLevel } from './levels';
+import { listLevelNames } from './level-catalog';
 
 function dayKey(date: Date) {
   return date.toISOString().slice(0, 10);
@@ -21,10 +23,12 @@ function shortLabel(date: Date) {
 export async function adminDashboard() {
   const days = lastDays(14);
   const start = days[0];
-  const [students, activeStudents, courses, leads, exams, attempts, passed, certificates, progressRows, attemptRows, tutorRows] = await Promise.all([
+  const levelNames = await listLevelNames();
+  const [students, activeStudents, studentLevels, courses, leads, exams, attempts, passed, certificates, progressRows, attemptRows, tutorRows] = await Promise.all([
     prisma.user.count({ where: { role: 'STUDENT' } }),
     prisma.user.count({ where: { role: 'STUDENT', active: true } }),
-    prisma.course.findMany({ where: { published: true }, orderBy: { sortOrder: 'asc' }, select: { id: true, title: true } }),
+    prisma.user.findMany({ where: { role: 'STUDENT' }, select: { level: true } }),
+    prisma.course.findMany({ where: { published: true }, orderBy: { sortOrder: 'asc' }, select: { id: true, title: true, level: true } }),
     prisma.lead.count(),
     prisma.exam.count(),
     prisma.examAttempt.count(),
@@ -40,10 +44,15 @@ export async function adminDashboard() {
       where: { courseId: course.id, user: { role: 'STUDENT' } },
       select: { userId: true },
     });
-    if (!enrollments.length) return { label: course.title, value: 0 };
+    if (!enrollments.length) return { label: `${normalizeLevel(course.level, levelNames)} · ${course.title}`, value: 0 };
     const values = await Promise.all(enrollments.map((item) => courseProgress(item.userId, course.id)));
     const average = Math.round(values.reduce((sum, value) => sum + value, 0) / values.length);
-    return { label: course.title, value: average };
+    return { label: `${normalizeLevel(course.level, levelNames)} · ${course.title}`, value: average };
+  }));
+
+  const levelBars = levelNames.map((level) => ({
+    label: level,
+    value: studentLevels.filter((student) => normalizeLevel(student.level, levelNames) === level).length,
   }));
 
   const activity = days.map((date) => {
@@ -66,6 +75,7 @@ export async function adminDashboard() {
     failed: Math.max(0, attempts - passed),
     certificates,
     courseBars,
+    levelBars,
     activity,
   };
 }
@@ -73,10 +83,11 @@ export async function adminDashboard() {
 export async function studentDashboard(userId: string) {
   const days = lastDays(14);
   const start = days[0];
+  const levelNames = await listLevelNames();
   const [enrollments, attempts, progressRows, tutorRows, practiceRows] = await Promise.all([
     prisma.enrollment.findMany({
       where: { userId, course: { published: true } },
-      include: { course: { select: { id: true, title: true, slug: true } } },
+      include: { course: { select: { id: true, title: true, slug: true, level: true } } },
       orderBy: { createdAt: 'asc' },
     }),
     prisma.examAttempt.findMany({
@@ -91,7 +102,7 @@ export async function studentDashboard(userId: string) {
   ]);
 
   const courseBars = await Promise.all(enrollments.map(async (item) => ({
-    label: item.course.title,
+    label: `${normalizeLevel(item.course.level, levelNames)} · ${item.course.title}`,
     value: await courseProgress(userId, item.course.id),
     slug: item.course.slug,
   })));

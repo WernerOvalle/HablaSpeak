@@ -45,6 +45,7 @@ export default async function AdminHome() {
           ]}
         />
       </div>
+      <BarChart title="Alumnos por nivel" items={data.levelBars} />
       <BarChart title="Avance medio por curso" items={data.courseBars} suffix="%" />
       <ColumnChart title="Actividad de los últimos 14 días" items={data.activity} />
       <p>

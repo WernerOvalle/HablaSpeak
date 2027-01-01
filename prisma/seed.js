@@ -604,6 +604,14 @@ async function main() {
     });
   }
 
+  const levelCount = await prisma.level.count();
+  if (levelCount === 0) {
+    const defaults = ['Inicial', 'Básico', 'Intermedio', 'Avanzado'];
+    for (const [index, name] of defaults.entries()) {
+      await prisma.level.create({ data: { name, sortOrder: index + 1 } });
+    }
+  }
+
   const admin = await prisma.user.upsert({
     where: { email: adminEmail },
     update: {},
@@ -624,6 +632,7 @@ async function main() {
       name: 'María López',
       hashedPassword: hashPassword(studentPassword),
       active: true,
+      level: 'Básico',
       modality: 'PRESENCIAL',
       branchId: 'campus-central',
       streakCurrent: 6,

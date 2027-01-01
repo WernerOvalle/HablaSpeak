@@ -58,6 +58,14 @@ model Branch {
   users     User[]
 }
 
+model Level {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  sortOrder Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
 model User {
   id               String         @id @default(cuid())
   email            String         @unique
@@ -69,6 +77,7 @@ model User {
   membershipEndsAt DateTime?
   modality         Modality       @default(ONLINE)
   active           Boolean        @default(true)
+  level            String         @default("Inicial")
   branchId         String?
   branch           Branch?        @relation(fields: [branchId], references: [id])
   failedLogins     Int            @default(0)

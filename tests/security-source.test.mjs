@@ -32,3 +32,17 @@ test('public landing does not show a practice streak', () => {
   const landing = read('src/components/LandingHero.tsx');
   assert.equal(/racha/i.test(landing), false);
 });
+
+test('students and courses can be grouped by level', () => {
+  const schema = read('prisma/schema.prisma');
+  const usersPage = read('src/app/admin/usuarios/page.tsx');
+  const coursesPage = read('src/app/admin/cursos/page.tsx');
+  const studentCourses = read('src/app/app/cursos/page.tsx');
+  const levelsPage = read('src/app/admin/niveles/page.tsx');
+  assert.match(schema, /model Level/);
+  assert.match(schema, /level\s+String\s+@default\("Inicial"\)/);
+  assert.match(usersPage, /groupByLevel/);
+  assert.match(coursesPage, /groupByLevel/);
+  assert.match(studentCourses, /groupByLevelPreferred/);
+  assert.match(levelsPage, /LevelAdmin/);
+});

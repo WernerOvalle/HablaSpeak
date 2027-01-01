@@ -15,7 +15,7 @@ async function send(url: string, body: unknown) {
   return data;
 }
 
-export function CourseAdminForm() {
+export function CourseAdminForm({ levels }: { levels: string[] }) {
   const router = useRouter();
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -38,8 +38,10 @@ export function CourseAdminForm() {
       <input className="field" name="title" placeholder="Título" required />
       <input className="field" name="slug" placeholder="slug-del-curso" required />
       <input className="field" name="summary" placeholder="Resumen" required />
-      <input className="field" name="level" placeholder="Nivel" defaultValue="Inicial" />
-      <button className="btn btn-primary" type="submit">Crear curso</button>
+      <select className="field" name="level" defaultValue={levels[0] || ''} required>
+        {levels.map((level) => <option key={level} value={level}>{level}</option>)}
+      </select>
+      <button className="btn btn-primary" type="submit" disabled={!levels.length}>Crear curso</button>
     </form>
   );
 }
@@ -172,7 +174,7 @@ export function ExamAdminForm({ courses }: { courses: { id: string; title: strin
   );
 }
 
-export function UserAdminForm() {
+export function UserAdminForm({ levels }: { levels: string[] }) {
   const router = useRouter();
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -196,7 +198,10 @@ export function UserAdminForm() {
       <input className="field" name="name" placeholder="Nombre" required />
       <input className="field" name="email" type="email" placeholder="Usuario o correo" required />
       <input className="field" name="password" type="password" placeholder="Contraseña temporal" required />
-      <button className="btn btn-primary" type="submit">Crear alumno</button>
+      <select className="field" name="level" defaultValue={levels[0] || ''} required>
+        {levels.map((level) => <option key={level} value={level}>{level}</option>)}
+      </select>
+      <button className="btn btn-primary" type="submit" disabled={!levels.length}>Crear alumno</button>
     </form>
   );
 }

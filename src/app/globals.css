@@ -420,6 +420,22 @@ button, input, select, textarea {
   gap: 16px;
 }
 
+.level-stack {
+  display: grid;
+  gap: 12px;
+}
+
+.level-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.level-head h2 {
+  margin: 0;
+}
+
 .chart-grid {
   display: grid;
   gap: 16px;

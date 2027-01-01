@@ -5,6 +5,8 @@ import { courseProgress } from '@/lib/progress';
 import { StreakFlame } from '@/components/StreakFlame';
 import { BarChart, ColumnChart } from '@/components/CampusCharts';
 import { studentDashboard } from '@/lib/dashboard';
+import { groupByLevelPreferred, normalizeLevel } from '@/lib/levels';
+import { listLevelNames } from '@/lib/level-catalog';
 
 export default async function StudentHome() {
   const user = await getCurrentUser();
@@ -27,13 +29,16 @@ export default async function StudentHome() {
     }))
   );
   const dashboard = await studentDashboard(user.id);
+  const levelNames = await listLevelNames();
+  const studentLevel = normalizeLevel(user.level, levelNames);
+  const courseGroups = groupByLevelPreferred(cards, (item) => item.course.level, studentLevel, levelNames);
 
   return (
     <main style={{ display: 'grid', gap: 16 }}>
       <section className="card" style={{ padding: 22 }}>
-        <span className="chip">Alumno</span>
+        <span className="chip">Alumno · {studentLevel}</span>
         <h1 style={{ marginBottom: 6 }}>Hola, {user.name.split(' ')[0]}</h1>
-        <p className="muted">{user.branch?.name || 'En línea'}</p>
+        <p className="muted">{user.branch?.name || 'En línea'} · Nivel {studentLevel}</p>
         <StreakFlame days={user.streakCurrent} />
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <Link href="/app/tutor" className="btn btn-primary">Hablar con mi tutor</Link>
@@ -47,17 +52,26 @@ export default async function StudentHome() {
       </div>
       {dashboard.scores.length ? <BarChart title="Tus notas de examen" items={dashboard.scores} suffix="%" /> : null}
 
-      <section className="cards-3">
-        {cards.map((item) => (
-          <Link key={item.id} href={`/app/cursos/${item.course.slug}`} className="card" style={{ padding: 18 }}>
-            <h2 style={{ marginTop: 0 }}>{item.course.title}</h2>
-            <p className="muted">{item.progress}% completado</p>
-            <div style={{ height: 8, background: 'var(--line)', borderRadius: 99 }}>
-              <div style={{ width: `${item.progress}%`, height: 8, background: 'var(--brand)', borderRadius: 99 }} />
-            </div>
-          </Link>
-        ))}
-      </section>
+      {courseGroups.map((group) => (
+        <section key={group.level} className="level-stack">
+          <div className="level-head">
+            <h2>{group.level === studentLevel ? `Tu nivel · ${group.level}` : group.level}</h2>
+            <span className="chip">{group.items.length} curso(s)</span>
+          </div>
+          <div className="cards-3">
+            {group.items.map((item) => (
+              <Link key={item.id} href={`/app/cursos/${item.course.slug}`} className="card" style={{ padding: 18 }}>
+                <span className="chip">{normalizeLevel(item.course.level, levelNames)}</span>
+                <h2 style={{ marginTop: 8 }}>{item.course.title}</h2>
+                <p className="muted">{item.progress}% completado</p>
+                <div style={{ height: 8, background: 'var(--line)', borderRadius: 99 }}>
+                  <div style={{ width: `${item.progress}%`, height: 8, background: 'var(--brand)', borderRadius: 99 }} />
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ))}
 
       <section className="card" style={{ padding: 18 }}>
         <h2>Avisos</h2>
