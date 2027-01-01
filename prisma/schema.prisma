@@ -177,6 +177,7 @@ model Question {
   id          String @id @default(cuid())
   examId      String
   exam        Exam   @relation(fields: [examId], references: [id], onDelete: Cascade)
+  kind        String @default("MULTIPLE_CHOICE")
   prompt      String
   options     Json
   correct     Json

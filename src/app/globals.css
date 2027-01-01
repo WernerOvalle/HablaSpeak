@@ -46,7 +46,7 @@ html, body {
 
 html:has(.landing),
 body:has(.landing) {
-  background: #03040a;
+  background: #10161c;
 }
 
 body {
@@ -461,6 +461,12 @@ button, input, select, textarea {
   padding-left: 18px;
 }
 
+.word-bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .chart-grid {
   display: grid;
   gap: 16px;
@@ -583,12 +589,12 @@ button, input, select, textarea {
   overflow: hidden;
   min-height: 100vh;
   padding-bottom: 24px;
-  color: #f6f3ff;
+  color: #f4efe6;
   background:
-    radial-gradient(circle at 6% 10%, rgba(124, 92, 255, 0.28), transparent 26%),
-    radial-gradient(circle at 94% 6%, rgba(56, 189, 248, 0.14), transparent 22%),
-    radial-gradient(circle at 88% 90%, rgba(168, 85, 247, 0.2), transparent 28%),
-    #03040a;
+    radial-gradient(circle at 6% 10%, rgba(15, 110, 98, 0.34), transparent 26%),
+    radial-gradient(circle at 94% 6%, rgba(212, 101, 47, 0.16), transparent 22%),
+    radial-gradient(circle at 88% 90%, rgba(196, 146, 42, 0.16), transparent 28%),
+    #10161c;
 }
 
 .landing-backdrop {
@@ -611,7 +617,7 @@ button, input, select, textarea {
   height: 380px;
   left: -110px;
   top: -70px;
-  background: rgba(124, 92, 255, 0.46);
+  background: rgba(15, 110, 98, 0.46);
   animation: drift 16s ease-in-out infinite;
 }
 
@@ -620,7 +626,7 @@ button, input, select, textarea {
   height: 420px;
   right: -120px;
   bottom: 20px;
-  background: rgba(56, 189, 248, 0.3);
+  background: rgba(212, 101, 47, 0.28);
   animation: drift 18s ease-in-out infinite reverse;
 }
 
@@ -629,7 +635,7 @@ button, input, select, textarea {
   height: 280px;
   right: 18%;
   top: 28%;
-  background: rgba(168, 85, 247, 0.22);
+  background: rgba(196, 146, 42, 0.22);
   animation: drift 20s ease-in-out infinite;
 }
 
@@ -660,9 +666,9 @@ button, input, select, textarea {
 @media (max-width: 899px) {
   .landing {
     background:
-      radial-gradient(circle at 8% 8%, rgba(124, 92, 255, 0.2), transparent 24%),
-      radial-gradient(circle at 96% 18%, rgba(56, 189, 248, 0.16), transparent 22%),
-      #03040a;
+      radial-gradient(circle at 8% 8%, rgba(15, 110, 98, 0.24), transparent 24%),
+      radial-gradient(circle at 96% 18%, rgba(212, 101, 47, 0.16), transparent 22%),
+      #10161c;
   }
 
   .landing-glow-a { opacity: 0.42; }
@@ -690,87 +696,87 @@ button, input, select, textarea {
 
 .landing .muted,
 .landing .hero-points li,
-.landing .lesson-step small { color: #c9c3dc; }
+.landing .lesson-step small { color: #c5ced6; }
 
 .landing .card {
-  background: rgba(12, 14, 24, 0.72);
-  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(24, 33, 40, 0.82);
+  border-color: #31404c;
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
-  color: #f6f3ff;
+  color: #f4efe6;
   backdrop-filter: blur(16px);
 }
 
 .landing .btn-primary {
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  background: #0f6e62;
   color: white;
-  box-shadow: 0 10px 24px rgba(99, 102, 241, 0.28);
+  box-shadow: 0 10px 24px rgba(15, 110, 98, 0.28);
 }
 
 .landing .btn-accent {
-  background: rgba(34, 211, 238, 0.12);
-  color: #e0f7ff;
-  border: 1px solid rgba(103, 232, 249, 0.42);
+  background: #d4652f;
+  color: white;
+  border: 1px solid #d4652f;
 }
 
 .landing .btn-ghost {
-  color: #f6f3ff;
-  border-color: rgba(255, 255, 255, 0.18);
+  color: #f4efe6;
+  border-color: #31404c;
 }
 
 .landing .chip {
-  background: rgba(124, 92, 255, 0.18);
-  color: #d9d2ff;
+  background: rgba(15, 110, 98, 0.22);
+  color: #8ee0d2;
 }
 
-.landing .live-pill { color: #d9d2ff; }
+.landing .live-pill { color: #8ee0d2; }
 
-.landing .hero-points li::before { background: #67e8f9; }
+.landing .hero-points li::before { background: #d4652f; }
 
 .landing .lesson-card {
-  background: rgba(8, 10, 18, 0.58);
+  background: rgba(16, 22, 28, 0.72);
 }
 
 .landing .course-track span {
-  background: rgba(12, 14, 24, 0.72);
-  border-color: rgba(255, 255, 255, 0.12);
-  color: #f6f3ff;
+  background: rgba(24, 33, 40, 0.82);
+  border-color: #31404c;
+  color: #f4efe6;
 }
 
-.landing .lesson-step { background: rgba(255, 255, 255, 0.04); }
+.landing .lesson-step { background: rgba(244, 239, 230, 0.04); }
 .landing .lesson-step.active {
-  background: rgba(124, 92, 255, 0.18);
-  box-shadow: inset 0 0 0 1px rgba(139, 124, 255, 0.4);
+  background: rgba(15, 110, 98, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(142, 224, 210, 0.4);
 }
-.landing .lesson-meter { background: rgba(255, 255, 255, 0.1); }
-.landing .lesson-meter span { background: #8b7cff; }
+.landing .lesson-meter { background: rgba(244, 239, 230, 0.1); }
+.landing .lesson-meter span { background: #0f6e62; }
 .landing .step-index {
-  background: rgba(124, 92, 255, 0.2);
-  color: #d9d2ff;
+  background: rgba(15, 110, 98, 0.22);
+  color: #8ee0d2;
 }
 
 .landing .menu-toggle {
   background:
-    radial-gradient(circle at 30% 20%, rgba(124, 92, 255, 0.22), transparent 58%),
-    rgba(12, 14, 24, 0.78);
-  border-color: rgba(255, 255, 255, 0.14);
-  color: #f6f3ff;
+    radial-gradient(circle at 30% 20%, rgba(15, 110, 98, 0.22), transparent 58%),
+    rgba(24, 33, 40, 0.86);
+  border-color: #31404c;
+  color: #f4efe6;
 }
 
-.landing .menu-bars i { background: #f6f3ff; }
-.landing .menu-bars i:nth-child(2) { background: #8b7cff; }
+.landing .menu-bars i { background: #f4efe6; }
+.landing .menu-bars i:nth-child(2) { background: #0f6e62; }
 
 body:has(.landing) .menu-drawer {
   background:
-    linear-gradient(180deg, rgba(124, 92, 255, 0.18), transparent 140px),
-    #0c0e18;
-  border-left-color: rgba(255, 255, 255, 0.1);
-  color: #f6f3ff;
+    linear-gradient(180deg, rgba(15, 110, 98, 0.2), transparent 140px),
+    #182128;
+  border-left-color: #31404c;
+  color: #f4efe6;
 }
 
 body:has(.landing) .menu-drawer-top p,
 body:has(.landing) .menu-group-label,
 body:has(.landing) .menu-drawer-foot {
-  color: #c9c3dc;
+  color: #c5ced6;
 }
 
 body:has(.landing) .menu-drawer-foot { border-top-color: rgba(255, 255, 255, 0.1); }
@@ -780,9 +786,9 @@ body:has(.landing) .menu-close {
   border-color: rgba(255, 255, 255, 0.14);
 }
 
-body:has(.landing) .menu-close span { background: #f6f3ff; }
+body:has(.landing) .menu-close span { background: #f4efe6; }
 
-body:has(.landing) .menu-link { color: #f6f3ff; }
+body:has(.landing) .menu-link { color: #f4efe6; }
 
 body:has(.landing) .menu-link:hover,
 body:has(.landing) .menu-link:focus-visible {
@@ -791,14 +797,14 @@ body:has(.landing) .menu-link:focus-visible {
 }
 
 body:has(.landing) .menu-link.accent {
-  background: rgba(99, 102, 241, 0.2);
-  color: #ddd6fe;
-  border-color: rgba(139, 124, 255, 0.4);
+  background: rgba(15, 110, 98, 0.28);
+  color: #8ee0d2;
+  border-color: rgba(142, 224, 210, 0.4);
 }
 
 body:has(.landing) .menu-drawer .btn-ghost {
-  color: #f6f3ff;
-  border-color: rgba(255, 255, 255, 0.18);
+  color: #f4efe6;
+  border-color: #31404c;
 }
 
 @keyframes wave-float {

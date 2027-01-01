@@ -131,26 +131,50 @@ export function ModuleAdminForm({ courses }: { courses: { id: string; title: str
   );
 }
 
+type ExamQuestionDraft = {
+  kind: 'MULTIPLE_CHOICE' | 'FILL_BLANK';
+  prompt: string;
+  options: string;
+  correct: string;
+  explanation: string;
+};
+
+const emptyQuestion = (): ExamQuestionDraft => ({
+  kind: 'MULTIPLE_CHOICE',
+  prompt: '',
+  options: '',
+  correct: '',
+  explanation: '',
+});
+
 export function ExamAdminForm({ courses }: { courses: { id: string; title: string }[] }) {
   const router = useRouter();
+  const [questions, setQuestions] = useState<ExamQuestionDraft[]>([emptyQuestion()]);
+
+  function updateQuestion(index: number, patch: Partial<ExamQuestionDraft>) {
+    setQuestions((current) => current.map((question, itemIndex) => itemIndex === index ? { ...question, ...patch } : question));
+  }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const formEl = event.currentTarget;
     const form = new FormData(formEl);
-    const options = String(form.get('options') || '').split('|').map((item) => item.trim()).filter(Boolean);
     try {
       await send('/api/admin/exams', {
         courseId: form.get('courseId'),
         title: form.get('title'),
         instructions: form.get('instructions'),
-        prompt: form.get('prompt'),
-        options,
-        correct: form.get('correct'),
-        explanation: form.get('explanation'),
+        questions: questions.map((question) => ({
+          kind: question.kind,
+          prompt: question.prompt,
+          options: question.options.split('|').map((item) => item.trim()).filter(Boolean),
+          correct: question.correct,
+          explanation: question.explanation,
+        })),
       });
       notifyOk('Examen publicado');
       formEl.reset();
+      setQuestions([emptyQuestion()]);
       router.refresh();
     } catch (error) {
       notifyError('No se pudo publicar el examen', error instanceof Error ? error.message : 'Error');
@@ -160,15 +184,52 @@ export function ExamAdminForm({ courses }: { courses: { id: string; title: strin
   return (
     <form className="card" onSubmit={onSubmit} style={{ padding: 16, display: 'grid', gap: 8 }}>
       <h2>Nuevo examen</h2>
+      <p className="muted">Puedes mezclar selección múltiple y completar la palabra que falta.</p>
       <select className="field" name="courseId" required>
         {courses.map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}
       </select>
       <input className="field" name="title" placeholder="Título del examen" required />
       <input className="field" name="instructions" placeholder="Instrucciones" required />
-      <input className="field" name="prompt" placeholder="Pregunta" required />
-      <input className="field" name="options" placeholder="Opción A | Opción B | Opción C" required />
-      <input className="field" name="correct" placeholder="Respuesta correcta exacta" required />
-      <input className="field" name="explanation" placeholder="Explicación" />
+      {questions.map((question, index) => (
+        <fieldset key={index} className="card" style={{ padding: 12, display: 'grid', gap: 8 }}>
+          <strong>Pregunta {index + 1}</strong>
+          <select className="field" value={question.kind} onChange={(event) => updateQuestion(index, { kind: event.target.value as ExamQuestionDraft['kind'] })}>
+            <option value="MULTIPLE_CHOICE">Selección múltiple</option>
+            <option value="FILL_BLANK">Completar la palabra que falta</option>
+          </select>
+          <input
+            className="field"
+            value={question.prompt}
+            onChange={(event) => updateQuestion(index, { prompt: event.target.value })}
+            placeholder={question.kind === 'FILL_BLANK' ? 'I ___ a student.' : 'Pregunta'}
+            required
+          />
+          <input
+            className="field"
+            value={question.options}
+            onChange={(event) => updateQuestion(index, { options: event.target.value })}
+            placeholder={question.kind === 'FILL_BLANK' ? 'Banco de palabras opcional: am | is | are' : 'Opción A | Opción B | Opción C'}
+            required={question.kind === 'MULTIPLE_CHOICE'}
+          />
+          <input
+            className="field"
+            value={question.correct}
+            onChange={(event) => updateQuestion(index, { correct: event.target.value })}
+            placeholder={question.kind === 'FILL_BLANK' ? 'Palabra correcta, o varias separadas por |' : 'Respuesta correcta exacta'}
+            required
+          />
+          <input
+            className="field"
+            value={question.explanation}
+            onChange={(event) => updateQuestion(index, { explanation: event.target.value })}
+            placeholder="Explicación"
+          />
+          {questions.length > 1 ? (
+            <button className="btn btn-ghost" type="button" onClick={() => setQuestions((current) => current.filter((_, itemIndex) => itemIndex !== index))}>Quitar pregunta</button>
+          ) : null}
+        </fieldset>
+      ))}
+      <button className="btn btn-ghost" type="button" onClick={() => setQuestions((current) => [...current, emptyQuestion()])}>Agregar pregunta</button>
       <button className="btn btn-primary" type="submit">Publicar examen</button>
     </form>
   );

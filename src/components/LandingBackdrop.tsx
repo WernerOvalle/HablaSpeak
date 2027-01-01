@@ -55,9 +55,9 @@ function ContourCluster({
     <svg className={`landing-waves landing-waves-${id}`} viewBox="0 0 720 560">
       <defs>
         <linearGradient id={`wave-grad-${id}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#67e8f9" />
-          <stop offset="48%" stopColor="#818cf8" />
-          <stop offset="100%" stopColor="#c084fc" />
+          <stop offset="0%" stopColor="#8ee0d2" />
+          <stop offset="48%" stopColor="#0f6e62" />
+          <stop offset="100%" stopColor="#d4652f" />
         </linearGradient>
         <filter id={`wave-glow-${id}`} x="-20%" y="-20%" width="140%" height="140%">
           <feGaussianBlur stdDeviation="3.1" result="blur" />

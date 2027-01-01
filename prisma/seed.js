@@ -488,11 +488,39 @@ async function syncCourse(courseData, studentId) {
       await prisma.question.create({
         data: {
           examId: exam.id,
+          kind: 'MULTIPLE_CHOICE',
           prompt: question.prompt,
           options: question.options,
           correct: question.correct,
           explanation: question.explanation,
           sortOrder: index + 1,
+        },
+      });
+    }
+  }
+
+  if (courseData.slug === 'ingles-desde-cero') {
+    const exam = await prisma.exam.findFirst({
+      where: { courseId: course.id },
+      include: { questions: true },
+      orderBy: { createdAt: 'asc' },
+    });
+    if (exam && exam.instructions === 'Elige una respuesta. Tienes 3 intentos. El mínimo para aprobar es 70%.') {
+      await prisma.exam.update({
+        where: { id: exam.id },
+        data: { instructions: 'Elige o completa la palabra correcta. Tienes 3 intentos. El mínimo para aprobar es 70%.' },
+      });
+    }
+    if (exam && !exam.questions.some((question) => question.kind === 'FILL_BLANK')) {
+      await prisma.question.create({
+        data: {
+          examId: exam.id,
+          kind: 'FILL_BLANK',
+          prompt: 'I ___ a student.',
+          options: ['am', 'is', 'are'],
+          correct: 'am',
+          explanation: 'Con I se usa am: I am a student.',
+          sortOrder: exam.questions.length + 1,
         },
       });
     }

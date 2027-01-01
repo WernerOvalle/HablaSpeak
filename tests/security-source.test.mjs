@@ -12,6 +12,8 @@ test('exam page does not send correct answers to the browser', () => {
   assert.equal(page.includes('correct:'), false);
   assert.match(page, /prompt: question\.prompt/);
   assert.equal(form.includes('question.correct'), false);
+  assert.match(form, /FILL_BLANK/);
+  assert.match(form, /Completa la palabra que falta/);
 });
 
 test('seed does not reset passwords or rewrite academy courses', () => {

@@ -2,6 +2,7 @@ import { prisma } from '@/lib/prisma';
 import { ExamAdminForm } from '@/components/AdminForms';
 import { groupByLevel, normalizeLevel } from '@/lib/levels';
 import { listLevelNames } from '@/lib/level-catalog';
+import { examKindLabel } from '@/lib/exam-grade';
 
 export default async function AdminExamsPage() {
   const [courses, exams, levelNames] = await Promise.all([
@@ -24,6 +25,7 @@ export default async function AdminExamsPage() {
             <article key={exam.id} className="card" style={{ padding: 16 }}>
               <strong>{exam.title}</strong>
               <p className="muted">{normalizeLevel(exam.course.level, levelNames)} · {exam.course.title} · {exam.questions.length} pregunta(s) · {exam.status}</p>
+              <p className="muted">{[...new Set(exam.questions.map((question) => examKindLabel(question.kind)))].join(' · ')}</p>
             </article>
           ))}
         </section>

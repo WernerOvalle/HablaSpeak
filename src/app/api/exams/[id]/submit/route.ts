@@ -5,6 +5,7 @@ import { getCurrentUser } from '@/lib/session';
 import { canAccessCourse } from '@/lib/access';
 import { assertSameOrigin, rateLimit, rejectCrossOrigin, tooMany } from '@/lib/security';
 import { courseProgress } from '@/lib/progress';
+import { answerMatches } from '@/lib/exam-grade';
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   if (!assertSameOrigin(req)) return rejectCrossOrigin();
@@ -31,8 +32,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   let correctCount = 0;
   const review = exam.questions.map((question) => {
     const chosen = typeof answers[question.id] === 'string' ? answers[question.id] : '';
-    const expected = typeof question.correct === 'string' ? question.correct : '';
-    const ok = chosen === expected;
+    const ok = answerMatches(question.kind, chosen, question.correct);
     if (ok) correctCount += 1;
     return { prompt: question.prompt, explanation: question.explanation, ok };
   });
