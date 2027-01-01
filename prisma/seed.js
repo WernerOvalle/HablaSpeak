@@ -405,18 +405,13 @@ const courses = [
 ];
 
 async function syncCourse(courseData, studentId) {
-  const course = await prisma.course.upsert({
+  const existing = await prisma.course.findUnique({
     where: { slug: courseData.slug },
-    update: {
-      title: courseData.title,
-      summary: courseData.summary,
-      level: courseData.level,
-      weeks: courseData.weeks,
-      minMembership: 'TRIAL',
-      sortOrder: courseData.sortOrder,
-      published: true,
-    },
-    create: {
+    include: { modules: { select: { id: true } }, exams: { select: { id: true } } },
+  });
+
+  const course = existing || await prisma.course.create({
+    data: {
       slug: courseData.slug,
       title: courseData.title,
       summary: courseData.summary,
@@ -427,15 +422,7 @@ async function syncCourse(courseData, studentId) {
     },
   });
 
-  const existingModules = await prisma.module.findMany({
-    where: { courseId: course.id },
-    orderBy: { sortOrder: 'asc' },
-    select: { title: true },
-  });
-  const currentTitles = existingModules.map((item) => item.title).join('|');
-  const wantedTitles = courseData.modules.map((item) => item.title).join('|');
-  if (currentTitles !== wantedTitles) {
-    await prisma.module.deleteMany({ where: { courseId: course.id } });
+  if (!existing || existing.modules.length === 0) {
     for (const [index, mod] of courseData.modules.entries()) {
       const created = await prisma.module.create({
         data: { courseId: course.id, title: mod.title, goal: mod.goal, sortOrder: index + 1 },
@@ -455,39 +442,26 @@ async function syncCourse(courseData, studentId) {
     }
   }
 
-  const existingExam = await prisma.exam.findFirst({
-    where: { courseId: course.id },
-    orderBy: { createdAt: 'asc' },
-  });
-  const exam = existingExam
-    ? await prisma.exam.update({
-        where: { id: existingExam.id },
-        data: {
-          title: courseData.exam.title,
-          instructions: 'Elige una respuesta. Tienes 3 intentos. El mínimo para aprobar es 70%.',
-          status: 'PUBLISHED',
-        },
-      })
-    : await prisma.exam.create({
-        data: {
-          courseId: course.id,
-          title: courseData.exam.title,
-          instructions: 'Elige una respuesta. Tienes 3 intentos. El mínimo para aprobar es 70%.',
-        },
-      });
-
-  await prisma.question.deleteMany({ where: { examId: exam.id } });
-  for (const [index, question] of courseData.exam.questions.entries()) {
-    await prisma.question.create({
+  if (!existing || existing.exams.length === 0) {
+    const exam = await prisma.exam.create({
       data: {
-        examId: exam.id,
-        prompt: question.prompt,
-        options: question.options,
-        correct: question.correct,
-        explanation: question.explanation,
-        sortOrder: index + 1,
+        courseId: course.id,
+        title: courseData.exam.title,
+        instructions: 'Elige una respuesta. Tienes 3 intentos. El mínimo para aprobar es 70%.',
       },
     });
+    for (const [index, question] of courseData.exam.questions.entries()) {
+      await prisma.question.create({
+        data: {
+          examId: exam.id,
+          prompt: question.prompt,
+          options: question.options,
+          correct: question.correct,
+          explanation: question.explanation,
+          sortOrder: index + 1,
+        },
+      });
+    }
   }
 
   await prisma.enrollment.upsert({
@@ -526,14 +500,14 @@ async function main() {
   for (const [id, name, city, address, phone] of branches) {
     await prisma.branch.upsert({
       where: { id },
-      update: { name, city, address, phone },
+      update: {},
       create: { id, name, city, address, phone },
     });
   }
 
   const admin = await prisma.user.upsert({
     where: { email: adminEmail },
-    update: { hashedPassword: hashPassword(adminPassword), role: 'ADMIN', active: true, name: 'Dirección HablaCampus' },
+    update: {},
     create: {
       email: adminEmail,
       name: 'Dirección HablaCampus',
@@ -545,12 +519,7 @@ async function main() {
 
   const student = await prisma.user.upsert({
     where: { email: studentEmail },
-    update: {
-      hashedPassword: hashPassword(studentPassword),
-      active: true,
-      branchId: 'campus-central',
-      name: 'María López',
-    },
+    update: {},
     create: {
       email: studentEmail,
       name: 'María López',

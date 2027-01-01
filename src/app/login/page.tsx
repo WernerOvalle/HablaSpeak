@@ -1,7 +1,7 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
-import { signIn } from 'next-auth/react';
+import { getSession, signIn } from 'next-auth/react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { PublicHeader } from '@/components/PublicHeader';
@@ -38,8 +38,15 @@ function LoginForm() {
       return;
     }
     notifyOk('Sesión iniciada');
+    const session = await getSession();
+    const fallback = session?.user?.role === 'ADMIN' ? '/admin' : '/app';
     const next = params.get('next');
-    router.push(next && next.startsWith('/') ? next : '/app');
+    const safeNext = next && /^\/[A-Za-z0-9/_-]*$/.test(next) && !next.startsWith('//') ? next : null;
+    if (safeNext?.startsWith('/admin') && session?.user?.role !== 'ADMIN') {
+      router.push('/app');
+    } else {
+      router.push(safeNext || fallback);
+    }
     router.refresh();
   }
 

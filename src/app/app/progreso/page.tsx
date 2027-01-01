@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { getCurrentUser } from '@/lib/session';
 import { prisma } from '@/lib/prisma';
 import { courseProgress } from '@/lib/progress';
+import { StreakFlame } from '@/components/StreakFlame';
 
 export default async function ProgressPage() {
   const user = await getCurrentUser();
@@ -23,6 +24,7 @@ export default async function ProgressPage() {
   return (
     <main style={{ display: 'grid', gap: 16 }}>
       <h1>Tu progreso</h1>
+      <StreakFlame days={user.streakCurrent} />
       {rows.map((row) => (
         <Link key={row.slug} href={`/app/cursos/${row.slug}`} className="card" style={{ padding: 16 }}>
           <strong>{row.title}</strong>

@@ -3,10 +3,15 @@ services:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: hablacampus
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-db}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD}
       POSTGRES_DB: hablacampus
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hablacampus -d hablacampus"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
     restart: unless-stopped
 
   hablacampus:
@@ -14,19 +19,46 @@ services:
     ports:
       - "3000:3000"
     environment:
-      DATABASE_URL: postgresql://hablacampus:${POSTGRES_PASSWORD:-change-me-db}@db:5432/hablacampus?schema=public
+      DATABASE_URL: postgresql://hablacampus:${POSTGRES_PASSWORD}@db:5432/hablacampus?schema=public
       NEXTAUTH_URL: ${NEXTAUTH_URL:-http://localhost:3000}
-      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:?Define NEXTAUTH_SECRET}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-openrouter/free}
+      AI_PROVIDER: ${AI_PROVIDER:-}
+      AI_TIMEOUT_MS: ${AI_TIMEOUT_MS:-35000}
       DAILY_AI_LIMIT: ${DAILY_AI_LIMIT:-40}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@hablacampus.demo}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
       STUDENT_EMAIL: ${STUDENT_EMAIL:-estudiante@hablacampus.demo}
       STUDENT_PASSWORD: ${STUDENT_PASSWORD}
+      SEED_ON_START: ${SEED_ON_START:-true}
     depends_on:
-      - db
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 70s
+    restart: unless-stopped
+
+  backup:
+    image: postgres:16-alpine
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_USER: hablacampus
+      POSTGRES_DB: hablacampus
+    volumes:
+      - backups:/backups
+      - ./scripts/backup-loop.sh:/backup-loop.sh:ro
+    entrypoint: ["/bin/sh", "/backup-loop.sh"]
     restart: unless-stopped
 
 volumes:
   pgdata:
+  backups:

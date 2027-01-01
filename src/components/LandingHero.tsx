@@ -60,7 +60,6 @@ export function LandingHero() {
         <div className="lesson-meter" aria-hidden="true">
           <span style={{ width: `${((active + 1) / steps.length) * 100}%` }} />
         </div>
-        <p className="lesson-streak">Racha de práctica: <strong>6 días</strong></p>
       </div>
     </section>
   );

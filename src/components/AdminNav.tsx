@@ -10,6 +10,7 @@ const links = [
   ['/admin/cursos', 'Cursos'],
   ['/admin/examenes', 'Exámenes'],
   ['/admin/usuarios', 'Usuarios'],
+  ['/admin/progreso', 'Progreso'],
   ['/admin/leads', 'Asesorías'],
   ['/admin/anuncios', 'Avisos'],
   ['/admin/auditoria', 'Auditoría'],

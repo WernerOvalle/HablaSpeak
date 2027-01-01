@@ -1,12 +1,12 @@
 import { prisma } from '@/lib/prisma';
-import { UserAdminForm } from '@/components/AdminForms';
+import { PasswordResetForm, UserAdminForm } from '@/components/AdminForms';
 import { MembershipToggle } from '@/components/MembershipToggle';
 import { membershipLabel } from '@/lib/access';
 
 export default async function AdminUsersPage() {
   const users = await prisma.user.findMany({
     orderBy: { createdAt: 'desc' },
-    select: { id: true, name: true, email: true, role: true, active: true },
+    select: { id: true, name: true, email: true, role: true, active: true, lastSeenAt: true },
   });
   return (
     <div style={{ display: 'grid', gap: 16 }}>
@@ -16,8 +16,14 @@ export default async function AdminUsersPage() {
           <div>
             <strong>{user.name}</strong>
             <p className="muted">{user.email} · {user.role === 'ADMIN' ? 'Administración' : 'Alumno'} · {membershipLabel(user.active)}</p>
+            <p className="muted">Última entrada: {user.lastSeenAt.toLocaleString('es-GT')}</p>
           </div>
-          {user.role === 'STUDENT' ? <MembershipToggle userId={user.id} active={user.active} /> : null}
+          {user.role === 'STUDENT' ? (
+            <>
+              <MembershipToggle userId={user.id} active={user.active} />
+              <PasswordResetForm userId={user.id} studentName={user.name} />
+            </>
+          ) : null}
         </article>
       ))}
     </div>

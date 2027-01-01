@@ -201,6 +201,46 @@ export function UserAdminForm() {
   );
 }
 
+export function PasswordResetForm({ userId, studentName }: { userId: string; studentName: string }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formEl = event.currentTarget;
+    const form = new FormData(formEl);
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/admin/users/${userId}/password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          password: String(form.get('password') || ''),
+          confirmPassword: String(form.get('confirmPassword') || ''),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'No se pudo restablecer');
+      notifyOk('Contraseña restablecida', `Entrega la nueva clave a ${studentName}.`);
+      formEl.reset();
+      router.refresh();
+    } catch (error) {
+      notifyError('No se pudo restablecer la contraseña', error instanceof Error ? error.message : 'Error');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={onSubmit} style={{ display: 'grid', gap: 8 }}>
+      <p className="muted">Si el alumno olvidó su clave, asígnale una nueva. Mínimo 10 caracteres, con mayúscula, minúscula y número.</p>
+      <input className="field" name="password" type="password" placeholder="Nueva contraseña" autoComplete="new-password" required />
+      <input className="field" name="confirmPassword" type="password" placeholder="Confirmar contraseña" autoComplete="new-password" required />
+      <button className="btn btn-ghost" type="submit" disabled={busy}>{busy ? 'Guardando…' : 'Restablecer contraseña'}</button>
+    </form>
+  );
+}
+
 export function AnnouncementForm() {
   const router = useRouter();
 

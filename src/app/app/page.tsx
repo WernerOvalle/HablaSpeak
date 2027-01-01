@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { getCurrentUser } from '@/lib/session';
 import { prisma } from '@/lib/prisma';
 import { courseProgress } from '@/lib/progress';
+import { StreakFlame } from '@/components/StreakFlame';
 
 export default async function StudentHome() {
   const user = await getCurrentUser();
@@ -29,7 +30,8 @@ export default async function StudentHome() {
       <section className="card" style={{ padding: 22 }}>
         <span className="chip">Alumno</span>
         <h1 style={{ marginBottom: 6 }}>Hola, {user.name.split(' ')[0]}</h1>
-        <p className="muted">Racha: {user.streakCurrent} días · {user.branch?.name || 'En línea'}</p>
+        <p className="muted">{user.branch?.name || 'En línea'}</p>
+        <StreakFlame days={user.streakCurrent} />
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <Link href="/app/tutor" className="btn btn-primary">Hablar con mi tutor</Link>
           <Link href="/app/practica" className="btn btn-ghost">Practicar entrevista</Link>

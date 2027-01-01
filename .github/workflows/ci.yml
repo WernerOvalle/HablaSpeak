@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: hablacampus
+          POSTGRES_PASSWORD: ci-db-password
+          POSTGRES_DB: hablacampus
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U hablacampus -d hablacampus"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgresql://hablacampus:ci-db-password@localhost:5432/hablacampus?schema=public
+      NEXTAUTH_URL: http://127.0.0.1:3000
+      NEXTAUTH_SECRET: ci-nextauth-secret-not-for-production
+      ADMIN_EMAIL: admin@hablacampus.demo
+      ADMIN_PASSWORD: CampusAdmin#2026!
+      STUDENT_EMAIL: estudiante@hablacampus.demo
+      STUDENT_PASSWORD: CampusStudent#2026!
+      DAILY_AI_LIMIT: 40
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: pnpm/action-setup@a7487c7e89a18df4991f7f222e4898a00d66ddda
+        with:
+          version: 10.33.4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec prisma migrate deploy
+      - run: pnpm db:seed
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm audit --prod --audit-level high
+      - run: pnpm build
+      - run: pnpm start &
+      - run: |
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:3000/api/health >/dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "La app no respondió a tiempo"
+          exit 1
+      - run: SCAN_URL=http://127.0.0.1:3000 pnpm test:security
