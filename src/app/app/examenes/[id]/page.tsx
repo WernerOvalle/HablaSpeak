@@ -13,7 +13,7 @@ export default async function TakeExamPage({ params }: { params: Promise<{ id: s
     include: { course: true, questions: { orderBy: { sortOrder: 'asc' } } },
   });
   if (!exam || exam.status !== 'PUBLISHED') notFound();
-  if (!canAccessCourse(user)) return <p>Tu cuenta está pausada. Habla con administración.</p>;
+  if (!canAccessCourse(user)) return <p>Tu membresía está inactiva. Habla con administración.</p>;
 
   const attempts = await prisma.examAttempt.count({ where: { examId: exam.id, userId: user.id } });
 

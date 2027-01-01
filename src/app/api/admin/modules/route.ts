@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { guardAdmin } from '@/lib/admin';
-import { cleanText, safeContentUrl } from '@/lib/security';
+import { cleanMultiline, cleanText, safeContentUrl } from '@/lib/security';
 import { writeAudit } from '@/lib/audit';
 
 export async function POST(req: Request) {
@@ -16,17 +16,18 @@ export async function POST(req: Request) {
   const course = await prisma.course.findUnique({ where: { id: courseId } });
   if (!course) return NextResponse.json({ error: 'Curso no encontrado' }, { status: 404 });
 
+  const contentTitle = cleanText(body?.contentTitle, 80);
+  const contentBody = cleanMultiline(body?.contentBody, 8000);
+  const url = body?.contentUrl ? safeContentUrl(body.contentUrl) : null;
+  if (body?.contentUrl && !url) {
+    return NextResponse.json({ error: 'El enlace debe ser https de YouTube, Vimeo, Drive, Docs o Zoom.' }, { status: 400 });
+  }
+
   const mod = await prisma.module.create({
     data: { courseId, title, goal, sortOrder: Number(body?.sortOrder) || 1 },
   });
 
-  const contentTitle = cleanText(body?.contentTitle, 80);
-  const contentBody = cleanText(body?.contentBody, 1200);
   if (contentTitle && contentBody) {
-    const url = body?.contentUrl ? safeContentUrl(body.contentUrl) : null;
-    if (body?.contentUrl && !url) {
-      return NextResponse.json({ error: 'El enlace debe ser https de YouTube, Vimeo, Drive, Docs o Zoom.' }, { status: 400 });
-    }
     await prisma.content.create({
       data: {
         moduleId: mod.id,

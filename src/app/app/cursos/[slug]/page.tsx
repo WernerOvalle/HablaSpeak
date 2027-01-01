@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { getCurrentUser } from '@/lib/session';
 import { prisma } from '@/lib/prisma';
 import { canAccessCourse } from '@/lib/access';
+import { contentKindLabel } from '@/lib/content-label';
 
 export default async function CourseDetail({ params }: { params: Promise<{ slug: string }> }) {
   const user = await getCurrentUser();
@@ -20,7 +21,7 @@ export default async function CourseDetail({ params }: { params: Promise<{ slug:
   });
   if (!course || !course.published) notFound();
   if (!canAccessCourse(user)) {
-    return <p>Tu cuenta está pausada. Habla con administración.</p>;
+    return <p>Tu membresía está inactiva. Habla con administración.</p>;
   }
 
   const done = await prisma.contentProgress.findMany({
@@ -45,7 +46,7 @@ export default async function CourseDetail({ params }: { params: Promise<{ slug:
               <Link href={`/app/contenido/${content.id}`}>
                 {doneIds.has(content.id) ? '✓ ' : ''}{content.title}
               </Link>
-              <span className="muted"> · {content.kind} · {content.minutes} min</span>
+              <span className="muted"> · {contentKindLabel(content.kind)}</span>
             </p>
           ))}
         </section>

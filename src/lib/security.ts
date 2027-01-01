@@ -67,6 +67,13 @@ export function cleanText(value: unknown, max: number) {
   return text;
 }
 
+export function cleanMultiline(value: unknown, max: number) {
+  if (typeof value !== 'string') return null;
+  const text = value.replace(/\r\n/g, '\n').replace(/[ \t]+\n/g, '\n').trim();
+  if (!text || text.length > max) return null;
+  return text;
+}
+
 const SAFE_HOSTS = [
   'youtube.com',
   'www.youtube.com',

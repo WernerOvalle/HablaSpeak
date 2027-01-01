@@ -29,9 +29,16 @@ export async function POST(req: Request) {
   if (exists) return NextResponse.json({ error: 'Ese correo ya existe.' }, { status: 409 });
 
   const user = await prisma.user.create({
-    data: { name, email, hashedPassword: hashPassword(password) },
+    data: { name, email, hashedPassword: hashPassword(password), active: true, role: 'STUDENT' },
     select: { id: true, email: true, name: true },
   });
+  const courses = await prisma.course.findMany({ where: { published: true }, select: { id: true } });
+  if (courses.length) {
+    await prisma.enrollment.createMany({
+      data: courses.map((course) => ({ userId: user.id, courseId: course.id })),
+      skipDuplicates: true,
+    });
+  }
   await writeAudit('user.create', email, gate.admin.id);
   return NextResponse.json({ user }, { status: 201 });
 }

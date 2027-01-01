@@ -25,7 +25,7 @@ export default async function CoursesPage() {
             {canAccessCourse(user) ? (
               <Link href={`/app/cursos/${course.slug}`} className="btn btn-primary">Abrir temario</Link>
             ) : (
-              <p>Tu cuenta está pausada. Habla con administración.</p>
+              <p>Tu membresía está inactiva. Habla con administración.</p>
             )}
           </article>
         ))}

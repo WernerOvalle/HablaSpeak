@@ -14,7 +14,7 @@ export default async function TutorPage() {
   return (
     <main>
       <h1>Tutor personal</h1>
-      <p className="muted">Practica inglés para clase, llamadas y entrevistas. El tutor no reemplaza a tu coach.</p>
+      <p className="muted">Habla o escribe. El tutor lee el temario de tu academia, tu progreso y tus exámenes. No reemplaza a tu coach.</p>
       <TutorChat initial={messages.map((item) => ({ role: item.role, content: item.content }))} />
     </main>
   );

@@ -18,6 +18,8 @@ Ver `pnpm-workspace.yaml` y `.npmrc`.
 
 No uses `npm install`. No desactives `minimumReleaseAge` ni `allowBuilds` sin revisar el paquete.
 
+Las notificaciones usan `sileo` 0.1.6. La familia de `motion` queda fijada en versiones publicadas hace más de 7 días, sin scripts de instalación.
+
 ## Antes de producción
 
 - Cambia `NEXTAUTH_SECRET`, las claves de demo y la contraseña de PostgreSQL.

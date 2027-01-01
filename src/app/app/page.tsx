@@ -9,12 +9,12 @@ export default async function StudentHome() {
 
   const [enrollments, announcements, exams] = await Promise.all([
     prisma.enrollment.findMany({
-      where: { userId: user.id },
+      where: { userId: user.id, course: { published: true } },
       include: { course: true },
       orderBy: { createdAt: 'desc' },
     }),
     prisma.announcement.findMany({ where: { published: true }, orderBy: { createdAt: 'desc' }, take: 3 }),
-    prisma.exam.findMany({ where: { status: 'PUBLISHED' }, include: { course: true }, take: 3 }),
+    prisma.exam.findMany({ where: { status: 'PUBLISHED', course: { published: true } }, include: { course: true }, take: 3 }),
   ]);
 
   const cards = await Promise.all(
