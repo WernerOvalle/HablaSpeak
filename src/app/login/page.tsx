@@ -5,6 +5,7 @@ import { signIn } from 'next-auth/react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { PublicHeader } from '@/components/PublicHeader';
+import { notifyError, notifyOk } from '@/lib/notify';
 import { Suspense } from 'react';
 
 function LoginForm() {
@@ -25,13 +26,18 @@ function LoginForm() {
     });
     setLoading(false);
     if (result?.error === 'MEMBERSHIP_INACTIVE') {
-      setError('Tu membresía está inactiva. Pide a administración que la active.');
+      const message = 'Tu membresía está inactiva. Pide a administración que la active.';
+      setError(message);
+      notifyError('Membresía inactiva', message);
       return;
     }
     if (!result?.ok) {
-      setError('Correo o contraseña incorrectos.');
+      const message = 'Correo o contraseña incorrectos.';
+      setError(message);
+      notifyError('No se pudo entrar', message);
       return;
     }
+    notifyOk('Sesión iniciada');
     const next = params.get('next');
     router.push(next && next.startsWith('/') ? next : '/app');
     router.refresh();

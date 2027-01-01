@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { notifyError, notifyInfo, notifyOk } from '@/lib/notify';
 
 async function send(url: string, body: unknown) {
   const res = await fetch(url, {
@@ -16,7 +17,6 @@ async function send(url: string, body: unknown) {
 
 export function CourseAdminForm() {
   const router = useRouter();
-  const [message, setMessage] = useState('');
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -24,11 +24,11 @@ export function CourseAdminForm() {
     const form = new FormData(formEl);
     try {
       await send('/api/admin/courses', Object.fromEntries(form.entries()));
-      setMessage('Curso creado.');
+      notifyOk('Curso creado');
       formEl.reset();
       router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Error');
+      notifyError('No se pudo crear el curso', error instanceof Error ? error.message : 'Error');
     }
   }
 
@@ -40,25 +40,23 @@ export function CourseAdminForm() {
       <input className="field" name="summary" placeholder="Resumen" required />
       <input className="field" name="level" placeholder="Nivel" defaultValue="Inicial" />
       <button className="btn btn-primary" type="submit">Crear curso</button>
-      {message ? <p>{message}</p> : null}
     </form>
   );
 }
 
 export function ContentAdminForm({ modules }: { modules: { id: string; label: string }[] }) {
   const router = useRouter();
-  const [message, setMessage] = useState('');
   const [body, setBody] = useState('');
 
   async function onFile(file: File | undefined) {
     if (!file) return;
     if (file.size > 200_000) {
-      setMessage('El archivo debe pesar menos de 200 KB.');
+      notifyError('Archivo demasiado grande', 'El archivo debe pesar menos de 200 KB.');
       return;
     }
     const text = await file.text();
     setBody(text.slice(0, 8000));
-    setMessage('Archivo cargado. Revisa el texto y guarda la lección.');
+    notifyInfo('Archivo cargado', 'Revisa el texto y guarda la lección.');
   }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -72,12 +70,12 @@ export function ContentAdminForm({ modules }: { modules: { id: string; label: st
         body,
         url: form.get('url'),
       });
-      setMessage('Lección guardada. El tutor ya puede usarla.');
+      notifyOk('Lección guardada', 'El tutor ya puede usarla.');
       setBody('');
       formEl.reset();
       router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Error');
+      notifyError('No se pudo guardar la lección', error instanceof Error ? error.message : 'Error');
     }
   }
 
@@ -93,14 +91,12 @@ export function ContentAdminForm({ modules }: { modules: { id: string; label: st
       <textarea className="field" rows={8} value={body} onChange={(event) => setBody(event.target.value)} maxLength={8000} placeholder="Explicación, ejemplos y frases de la lección" required />
       <input className="field" name="url" placeholder="https://www.youtube.com/... o enlace de Drive" />
       <button className="btn btn-primary" type="submit">Guardar lección</button>
-      {message ? <p>{message}</p> : null}
     </form>
   );
 }
 
 export function ModuleAdminForm({ courses }: { courses: { id: string; title: string }[] }) {
   const router = useRouter();
-  const [message, setMessage] = useState('');
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -108,11 +104,11 @@ export function ModuleAdminForm({ courses }: { courses: { id: string; title: str
     const form = new FormData(formEl);
     try {
       await send('/api/admin/modules', Object.fromEntries(form.entries()));
-      setMessage('Temario y contenido agregados.');
+      notifyOk('Temario agregado');
       formEl.reset();
       router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Error');
+      notifyError('No se pudo guardar el temario', error instanceof Error ? error.message : 'Error');
     }
   }
 
@@ -129,14 +125,12 @@ export function ModuleAdminForm({ courses }: { courses: { id: string; title: str
       <textarea className="field" name="contentBody" rows={5} placeholder="Explicación, ejemplos y frases de la primera lección" />
       <input className="field" name="contentUrl" placeholder="https://www.youtube.com/..." />
       <button className="btn btn-primary" type="submit">Guardar temario</button>
-      {message ? <p>{message}</p> : null}
     </form>
   );
 }
 
 export function ExamAdminForm({ courses }: { courses: { id: string; title: string }[] }) {
   const router = useRouter();
-  const [message, setMessage] = useState('');
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -153,11 +147,11 @@ export function ExamAdminForm({ courses }: { courses: { id: string; title: strin
         correct: form.get('correct'),
         explanation: form.get('explanation'),
       });
-      setMessage('Examen publicado.');
+      notifyOk('Examen publicado');
       formEl.reset();
       router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Error');
+      notifyError('No se pudo publicar el examen', error instanceof Error ? error.message : 'Error');
     }
   }
 
@@ -174,14 +168,12 @@ export function ExamAdminForm({ courses }: { courses: { id: string; title: strin
       <input className="field" name="correct" placeholder="Respuesta correcta exacta" required />
       <input className="field" name="explanation" placeholder="Explicación" />
       <button className="btn btn-primary" type="submit">Publicar examen</button>
-      {message ? <p>{message}</p> : null}
     </form>
   );
 }
 
 export function UserAdminForm() {
   const router = useRouter();
-  const [message, setMessage] = useState('');
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -189,11 +181,11 @@ export function UserAdminForm() {
     const form = new FormData(formEl);
     try {
       await send('/api/admin/users', Object.fromEntries(form.entries()));
-      setMessage('Alumno creado.');
+      notifyOk('Alumno creado');
       formEl.reset();
       router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Error');
+      notifyError('No se pudo crear el alumno', error instanceof Error ? error.message : 'Error');
     }
   }
 
@@ -205,14 +197,12 @@ export function UserAdminForm() {
       <input className="field" name="email" type="email" placeholder="Usuario o correo" required />
       <input className="field" name="password" type="password" placeholder="Contraseña temporal" required />
       <button className="btn btn-primary" type="submit">Crear alumno</button>
-      {message ? <p>{message}</p> : null}
     </form>
   );
 }
 
 export function AnnouncementForm() {
   const router = useRouter();
-  const [message, setMessage] = useState('');
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -220,11 +210,11 @@ export function AnnouncementForm() {
     const form = new FormData(formEl);
     try {
       await send('/api/admin/announcements', Object.fromEntries(form.entries()));
-      setMessage('Aviso publicado.');
+      notifyOk('Aviso publicado');
       formEl.reset();
       router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Error');
+      notifyError('No se pudo publicar el aviso', error instanceof Error ? error.message : 'Error');
     }
   }
 
@@ -234,7 +224,6 @@ export function AnnouncementForm() {
       <input className="field" name="title" placeholder="Título" required />
       <input className="field" name="body" placeholder="Mensaje para los alumnos" required />
       <button className="btn btn-primary" type="submit">Publicar aviso</button>
-      {message ? <p>{message}</p> : null}
     </form>
   );
 }

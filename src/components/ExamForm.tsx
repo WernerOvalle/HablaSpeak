@@ -2,13 +2,13 @@
 
 import { FormEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { notifyError, notifyOk } from '@/lib/notify';
 
 type Question = { id: string; prompt: string; options: string[] };
 
 export function ExamForm({ examId, questions }: { examId: string; questions: Question[] }) {
   const router = useRouter();
   const [result, setResult] = useState<{ score: number; passed: boolean; review: { prompt: string; explanation: string; ok: boolean }[] } | null>(null);
-  const [error, setError] = useState('');
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -24,10 +24,11 @@ export function ExamForm({ examId, questions }: { examId: string; questions: Que
     });
     const data = await res.json();
     if (!res.ok) {
-      setError(data.error || 'No se pudo calificar.');
+      notifyError('No se pudo calificar', data.error || 'Inténtalo de nuevo.');
       return;
     }
     setResult(data);
+    notifyOk(data.passed ? 'Examen aprobado' : 'Examen entregado', `Resultado: ${data.score}%`);
     router.refresh();
   }
 
@@ -59,7 +60,6 @@ export function ExamForm({ examId, questions }: { examId: string; questions: Que
         </fieldset>
       ))}
       <button className="btn btn-primary" type="submit">Entregar examen</button>
-      {error ? <p style={{ color: 'var(--danger)' }}>{error}</p> : null}
     </form>
   );
 }

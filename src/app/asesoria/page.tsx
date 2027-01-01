@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from 'react';
 import { PublicHeader } from '@/components/PublicHeader';
+import { notifyError, notifyOk } from '@/lib/notify';
 
 export default function AdvicePage() {
   const [status, setStatus] = useState('');
@@ -16,8 +17,15 @@ export default function AdvicePage() {
       body: JSON.stringify(Object.fromEntries(form.entries())),
     });
     const data = await res.json();
-    setStatus(res.ok ? 'Listo. Un asesor puede contactarte con estos datos.' : data.error || 'No se pudo enviar.');
-    if (res.ok) formEl.reset();
+    if (res.ok) {
+      setStatus('Listo. Un asesor puede contactarte con estos datos.');
+      notifyOk('Solicitud enviada', 'Un asesor puede contactarte con estos datos.');
+      formEl.reset();
+      return;
+    }
+    const message = data.error || 'No se pudo enviar.';
+    setStatus(message);
+    notifyError('No se pudo enviar', message);
   }
 
   return (

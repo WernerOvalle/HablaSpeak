@@ -1,9 +1,9 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
+import { notifyError, notifyOk } from '@/lib/notify';
 
 export function PasswordForm() {
-  const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -11,7 +11,6 @@ export function PasswordForm() {
     const formEl = event.currentTarget;
     const form = new FormData(formEl);
     setBusy(true);
-    setMessage('');
     const res = await fetch('/api/account/password', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -24,11 +23,11 @@ export function PasswordForm() {
     const data = await res.json().catch(() => ({}));
     setBusy(false);
     if (!res.ok) {
-      setMessage(data.error || 'No se pudo cambiar la contraseña.');
+      notifyError('No se pudo cambiar la contraseña', data.error || 'Revisa los datos e inténtalo de nuevo.');
       return;
     }
     formEl.reset();
-    setMessage('Contraseña actualizada.');
+    notifyOk('Contraseña actualizada');
   }
 
   return (
@@ -39,7 +38,6 @@ export function PasswordForm() {
       <label><span className="label">Confirmar contraseña</span><input className="field" name="confirmPassword" type="password" autoComplete="new-password" required minLength={10} /></label>
       <p className="muted">Mínimo 10 caracteres, con mayúscula, minúscula y número.</p>
       <button className="btn btn-primary" disabled={busy} type="submit">{busy ? 'Guardando…' : 'Guardar contraseña'}</button>
-      {message ? <p>{message}</p> : null}
     </form>
   );
 }

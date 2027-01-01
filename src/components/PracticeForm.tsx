@@ -1,6 +1,7 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
+import { notifyError, notifyOk } from '@/lib/notify';
 
 type SpeechRecognitionLike = {
   lang: string;
@@ -31,7 +32,7 @@ export function PracticeForm() {
     };
     const Ctor = speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
     if (!Ctor) {
-      setFeedback('Este navegador no permite dictado. Escribe tu respuesta.');
+      notifyError('Dictado no disponible', 'Este navegador no permite dictado. Escribe tu respuesta.');
       return;
     }
     const recognition = new Ctor();
@@ -55,7 +56,12 @@ export function PracticeForm() {
       body: JSON.stringify({ scenario: scenario.id, answer }),
     });
     const data = await res.json();
-    setFeedback(data.feedback || data.error || 'Sin respuesta');
+    if (!res.ok) {
+      notifyError('No se pudo corregir', data.error || 'Inténtalo de nuevo.');
+      return;
+    }
+    setFeedback(data.feedback || 'Sin respuesta');
+    notifyOk('Corrección lista');
   }
 
   return (

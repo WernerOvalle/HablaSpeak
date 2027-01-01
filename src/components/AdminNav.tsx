@@ -36,10 +36,11 @@ export function AdminNav() {
       <div className="admin-mobile-bar">
         <CampusMenu
           label="Menú de administración"
+          greeting="Panel de la academia"
           items={[
-            ...links.map(([href, label]) => ({ href, label })),
-            { href: '/app', label: 'Ver campus', accent: true },
-            { label: 'Salir', onClick: () => signOut({ callbackUrl: `${window.location.origin}/` }) },
+            ...links.map(([href, label]) => ({ href, label, group: 'Academia' })),
+            { href: '/app', label: 'Ver campus', accent: true, group: 'Cuenta' },
+            { label: 'Salir', group: 'Cuenta', onClick: () => signOut({ callbackUrl: `${window.location.origin}/` }) },
           ]}
         />
       </div>

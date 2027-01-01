@@ -20,9 +20,16 @@ const links = [
 export function AppNav({ name, admin }: { name: string; admin: boolean }) {
   const pathname = usePathname();
   const menuItems = [
-    ...links,
-    ...(admin ? [{ href: '/admin', label: 'Admin', accent: true }] : []),
-    { label: 'Salir', onClick: () => signOut({ callbackUrl: `${window.location.origin}/` }) },
+    { href: '/app', label: 'Inicio', group: 'Aprender' },
+    { href: '/app/cursos', label: 'Cursos', group: 'Aprender' },
+    { href: '/app/examenes', label: 'Exámenes', group: 'Aprender' },
+    { href: '/app/tutor', label: 'Tutor', group: 'Aprender' },
+    { href: '/app/practica', label: 'Práctica', group: 'Aprender' },
+    { href: '/app/progreso', label: 'Progreso', group: 'Campus' },
+    { href: '/app/club', label: 'Club', group: 'Campus' },
+    { href: '/app/perfil', label: 'Perfil', group: 'Campus' },
+    ...(admin ? [{ href: '/admin', label: 'Admin', accent: true, group: 'Cuenta' }] : []),
+    { label: 'Salir', group: 'Cuenta', onClick: () => signOut({ callbackUrl: `${window.location.origin}/` }) },
   ];
 
   return (
@@ -36,7 +43,7 @@ export function AppNav({ name, admin }: { name: string; admin: boolean }) {
         <ThemeToggle />
         <button className="btn btn-ghost" type="button" onClick={() => signOut({ callbackUrl: `${window.location.origin}/` })}>Salir</button>
       </nav>
-      <CampusMenu items={menuItems} label="Navegación del alumno" />
+      <CampusMenu items={menuItems} label="Navegación del alumno" greeting={`Hola, ${name}`} />
       <span className="sr-only">{name}</span>
     </header>
   );

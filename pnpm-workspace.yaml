@@ -22,3 +22,10 @@ overrides:
   postcss: 8.5.35
   deepmerge-ts: 8.0.1
   effect: 3.22.6
+  # sileo 0.1.6 pide motion ^12.34.0. Se fija la familia 12 ya publicada,
+  # para no resolver una versión nueva durante la instalación.
+  motion: 12.43.0
+  framer-motion: 12.43.0
+  motion-dom: 12.43.0
+  motion-utils: 12.39.0
+  tslib: 2.9.1
