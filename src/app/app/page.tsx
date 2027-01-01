@@ -41,7 +41,8 @@ export default async function StudentHome() {
         <p className="muted">{user.branch?.name || 'En línea'} · Nivel {studentLevel}</p>
         <StreakFlame days={user.streakCurrent} />
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <Link href="/app/tutor" className="btn btn-primary">Hablar con mi tutor</Link>
+          <Link href="/app/niveles" className="btn btn-primary">Ver catálogo de niveles</Link>
+          <Link href="/app/tutor" className="btn btn-ghost">Hablar con mi tutor</Link>
           <Link href="/app/practica" className="btn btn-ghost">Practicar inglés</Link>
         </div>
       </section>

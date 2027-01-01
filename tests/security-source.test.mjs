@@ -39,10 +39,12 @@ test('students and courses can be grouped by level', () => {
   const coursesPage = read('src/app/admin/cursos/page.tsx');
   const studentCourses = read('src/app/app/cursos/page.tsx');
   const levelsPage = read('src/app/admin/niveles/page.tsx');
+  const studentCatalog = read('src/app/app/niveles/page.tsx');
   assert.match(schema, /model Level/);
   assert.match(schema, /level\s+String\s+@default\("Inicial"\)/);
   assert.match(usersPage, /groupByLevel/);
   assert.match(coursesPage, /groupByLevel/);
   assert.match(studentCourses, /groupByLevelPreferred/);
-  assert.match(levelsPage, /LevelAdmin/);
+  assert.match(levelsPage, /Catálogo de niveles/);
+  assert.match(studentCatalog, /Catálogo de niveles/);
 });

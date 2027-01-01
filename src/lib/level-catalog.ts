@@ -12,6 +12,32 @@ export async function listLevelNames() {
   return levels.map((level) => level.name);
 }
 
+export async function levelCatalog(publishedOnly: boolean) {
+  const [levels, courses] = await Promise.all([
+    listLevels(),
+    prisma.course.findMany({
+      where: publishedOnly ? { published: true } : undefined,
+      orderBy: { sortOrder: 'asc' },
+      include: { modules: { orderBy: { sortOrder: 'asc' }, select: { id: true, title: true } } },
+    }),
+  ]);
+
+  return levels.map((level) => ({
+    id: level.id,
+    name: level.name,
+    courses: courses
+      .filter((course) => course.level.toLowerCase() === level.name.toLowerCase())
+      .map((course) => ({
+        id: course.id,
+        slug: course.slug,
+        title: course.title,
+        summary: course.summary,
+        published: course.published,
+        modules: course.modules,
+      })),
+  }));
+}
+
 export async function findCatalogLevel(value: unknown) {
   if (typeof value !== 'string' || !value.trim()) return null;
   const names = await listLevelNames();

@@ -8,6 +8,7 @@ import { ThemeToggle } from './ThemeToggle';
 
 const links = [
   { href: '/app', label: 'Inicio' },
+  { href: '/app/niveles', label: 'Catálogo' },
   { href: '/app/cursos', label: 'Cursos' },
   { href: '/app/examenes', label: 'Exámenes' },
   { href: '/app/tutor', label: 'Tutor' },
@@ -21,6 +22,7 @@ export function AppNav({ name, admin }: { name: string; admin: boolean }) {
   const pathname = usePathname();
   const menuItems = [
     { href: '/app', label: 'Inicio', group: 'Aprender' },
+    { href: '/app/niveles', label: 'Catálogo', group: 'Aprender' },
     { href: '/app/cursos', label: 'Cursos', group: 'Aprender' },
     { href: '/app/examenes', label: 'Exámenes', group: 'Aprender' },
     { href: '/app/tutor', label: 'Tutor', group: 'Aprender' },

@@ -436,6 +436,31 @@ button, input, select, textarea {
   margin: 0;
 }
 
+.level-catalog {
+  display: grid;
+  gap: 16px;
+}
+
+.level-catalog-item {
+  padding: 18px;
+  display: grid;
+  gap: 14px;
+}
+
+.level-catalog-courses {
+  display: grid;
+  gap: 14px;
+}
+
+.level-catalog-courses h3 {
+  margin: 0 0 4px;
+}
+
+.level-catalog-courses ul {
+  margin: 8px 0 12px;
+  padding-left: 18px;
+}
+
 .chart-grid {
   display: grid;
   gap: 16px;
