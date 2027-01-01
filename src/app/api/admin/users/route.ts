@@ -1,97 +1,37 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { hashPassword } from '@/lib/password';
-import { requireAdmin } from '@/lib/session';
-
-export const dynamic = 'force-dynamic';
+import { guardAdmin } from '@/lib/admin';
+import { hashPassword, passwordIssues } from '@/lib/password';
+import { cleanText, normalizeEmail } from '@/lib/security';
+import { writeAudit } from '@/lib/audit';
 
 export async function GET() {
-  try {
-    await requireAdmin();
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : 'Unauthorized';
-    return NextResponse.json(
-      { error: msg === 'UNAUTHORIZED' ? 'No autorizado' : 'Acceso denegado' },
-      { status: msg === 'UNAUTHORIZED' ? 401 : 403 }
-    );
-  }
-
+  const gate = await guardAdmin();
+  if (gate.error) return gate.error;
   const users = await prisma.user.findMany({
-    select: {
-      id: true,
-      email: true,
-      name: true,
-      plan: true,
-      role: true,
-      active: true,
-      createdAt: true,
-    },
     orderBy: { createdAt: 'desc' },
+    select: { id: true, name: true, email: true, role: true, active: true, createdAt: true },
   });
-
   return NextResponse.json({ users });
 }
 
 export async function POST(req: Request) {
-  try {
-    await requireAdmin();
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : 'Unauthorized';
-    return NextResponse.json(
-      { error: msg === 'UNAUTHORIZED' ? 'No autorizado' : 'Acceso denegado' },
-      { status: msg === 'UNAUTHORIZED' ? 401 : 403 }
-    );
-  }
+  const gate = await guardAdmin(req);
+  if (gate.error || !gate.admin) return gate.error;
+  const body = await req.json().catch(() => null);
+  const name = cleanText(body?.name, 80);
+  const email = normalizeEmail(body?.email);
+  const password = typeof body?.password === 'string' ? body.password : '';
+  if (!name || !email) return NextResponse.json({ error: 'Nombre y correo son obligatorios.' }, { status: 400 });
+  if (passwordIssues(password).length) return NextResponse.json({ error: passwordIssues(password)[0] }, { status: 400 });
 
-  const { email, password, plan } = await req.json();
-
-  if (!email || typeof email !== 'string') {
-    return NextResponse.json({ error: 'Email es obligatorio' }, { status: 400 });
-  }
-
-  if (!password || typeof password !== 'string') {
-    return NextResponse.json({ error: 'Contraseña es obligatoria' }, { status: 400 });
-  }
-
-  if (password.length < 6) {
-    return NextResponse.json(
-      { error: 'La contraseña debe tener al menos 6 caracteres' },
-      { status: 400 }
-    );
-  }
-
-  const validPlan = plan === 'PREMIUM' || plan === 'FREE' ? plan : 'FREE';
-  const normalizedEmail = email.trim().toLowerCase();
-
-  if (!normalizedEmail.includes('@')) {
-    return NextResponse.json({ error: 'Email inválido' }, { status: 400 });
-  }
-
-  const existing = await prisma.user.findUnique({
-    where: { email: normalizedEmail },
-  });
-
-  if (existing) {
-    return NextResponse.json({ error: 'Ese correo ya está registrado' }, { status: 409 });
-  }
+  const exists = await prisma.user.findUnique({ where: { email } });
+  if (exists) return NextResponse.json({ error: 'Ese correo ya existe.' }, { status: 409 });
 
   const user = await prisma.user.create({
-    data: {
-      email: normalizedEmail,
-      hashedPassword: hashPassword(password),
-      plan: validPlan,
-      active: true,
-    },
-    select: {
-      id: true,
-      email: true,
-      name: true,
-      plan: true,
-      role: true,
-      active: true,
-      createdAt: true,
-    },
+    data: { name, email, hashedPassword: hashPassword(password) },
+    select: { id: true, email: true, name: true },
   });
-
+  await writeAudit('user.create', email, gate.admin.id);
   return NextResponse.json({ user }, { status: 201 });
 }

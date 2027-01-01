@@ -1,10 +1,24 @@
 packages:
   - "."
 
-# pnpm configuration
-# minimum-release-age: Prevent installing packages released less than 1440 minutes (24h) ago
-# This is a security measure to avoid supply-chain attacks with just-published malicious packages.
-packageManager: pnpm@latest
+# Supply-chain policy (pnpm 10):
+# - Wait 7 days before installing a newly published version.
+# - Block git/tarball transitive dependencies.
+# - Refuse packages whose publish trust went down.
+# - Only allow lifecycle scripts for packages listed below.
+minimumReleaseAge: 10080
+blockExoticSubdeps: true
+trustPolicy: no-downgrade
+# Older DefinitelyTyped releases often lack provenance. Keep the check for recent publishes.
+trustPolicyIgnoreAfter: 43200
+strictDepBuilds: true
+allowBuilds:
+  prisma: true
+  "@prisma/client": true
+  "@prisma/engines": true
 
-settings:
-  minimum-release-age: "1440m"
+# Force patched transitive packages flagged by pnpm audit.
+overrides:
+  postcss: 8.5.35
+  deepmerge-ts: 8.0.1
+  effect: 3.22.6

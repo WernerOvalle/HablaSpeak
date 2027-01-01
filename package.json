@@ -1,35 +1,46 @@
 {
-  "name": "hablaspeak",
-  "version": "0.1.0",
+  "name": "hablacampus",
+  "version": "1.0.0",
   "private": true,
+  "packageManager": "pnpm@10.33.4",
+  "engines": {
+    "node": ">=20.11.0",
+    "pnpm": ">=10.33.4"
+  },
   "scripts": {
     "dev": "next dev",
-    "docker:dev": "docker compose -f docker-compose.dev.yml up --build",
-    "build": "next build",
+    "build": "prisma generate && next build",
     "start": "next start",
     "lint": "next lint",
-    "db:seed": "node prisma/seed.js"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs",
+    "test:security": "node scripts/security-scan.mjs",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "node prisma/seed.js",
+    "audit": "pnpm audit --prod"
   },
   "prisma": {
     "seed": "node prisma/seed.js"
   },
   "dependencies": {
-    "next": "14.2.29",
-    "react": "^18",
-    "react-dom": "^18",
-    "lucide-react": "^0.400.0",
-    "next-auth": "4.24.7",
-    "@auth/prisma-adapter": "^1.6.0",
-    "@prisma/client": "^5.14.0"
+    "@prisma/client": "6.19.3",
+    "lucide-react": "0.577.0",
+    "next": "15.5.31",
+    "next-auth": "4.24.15",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "prisma": "^5.14.0",
-    "@types/node": "^20",
-    "@types/react": "^18",
-    "@types/react-dom": "^18",
-    "autoprefixer": "^10",
-    "postcss": "^8",
-    "tailwindcss": "^3",
-    "typescript": "^5"
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "autoprefixer": "10.7.1",
+    "eslint": "9.39.5",
+    "eslint-config-next": "15.5.31",
+    "postcss": "8.5.35",
+    "prisma": "6.19.3",
+    "tailwindcss": "3.4.19",
+    "typescript": "5.9.3"
   }
 }

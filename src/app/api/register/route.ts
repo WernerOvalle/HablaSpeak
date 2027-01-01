@@ -1,49 +1,43 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { hashPassword } from '@/lib/password';
-
-export const dynamic = 'force-dynamic';
+import { hashPassword, passwordIssues } from '@/lib/password';
+import { assertSameOrigin, cleanText, clientIp, normalizeEmail, rateLimit, rejectCrossOrigin, tooMany } from '@/lib/security';
+import { writeAudit } from '@/lib/audit';
 
 export async function POST(req: Request) {
-  const { email, password, confirmPassword } = await req.json();
+  if (!assertSameOrigin(req)) return rejectCrossOrigin();
+  const ip = clientIp(req);
+  const limited = rateLimit(`register:${ip}`, 8, 15 * 60 * 1000);
+  if (!limited.ok) return tooMany(limited.retryAfter);
 
-  if (!email || !password || !confirmPassword) {
-    return NextResponse.json({ error: 'Email, password y confirmacion son obligatorios' }, { status: 400 });
-  }
+  const body = await req.json().catch(() => null);
+  const name = cleanText(body?.name, 80);
+  const email = normalizeEmail(body?.email);
+  const password = typeof body?.password === 'string' ? body.password : '';
+  const confirm = typeof body?.confirmPassword === 'string' ? body.confirmPassword : '';
 
-  const normalizedEmail = String(email).trim().toLowerCase();
+  if (!name || !email) return NextResponse.json({ error: 'Nombre y correo válidos son obligatorios.' }, { status: 400 });
+  const issues = passwordIssues(password);
+  if (issues.length) return NextResponse.json({ error: issues[0] }, { status: 400 });
+  if (password !== confirm) return NextResponse.json({ error: 'Las contraseñas no coinciden.' }, { status: 400 });
 
-  if (!normalizedEmail.includes('@')) {
-    return NextResponse.json({ error: 'Email invalido' }, { status: 400 });
-  }
-
-  if (String(password).length < 6) {
-    return NextResponse.json({ error: 'La contrasena debe tener al menos 6 caracteres' }, { status: 400 });
-  }
-
-  if (password !== confirmPassword) {
-    return NextResponse.json({ error: 'Las contrasenas no coinciden' }, { status: 400 });
-  }
-
-  const existingUser = await prisma.user.findUnique({
-    where: { email: normalizedEmail },
-  });
-
-  if (existingUser) {
-    return NextResponse.json({ error: 'Ese correo ya esta registrado' }, { status: 409 });
-  }
+  const exists = await prisma.user.findUnique({ where: { email } });
+  if (exists) return NextResponse.json({ error: 'Ese correo ya está registrado.' }, { status: 409 });
 
   const user = await prisma.user.create({
     data: {
-      email: normalizedEmail,
+      name,
+      email,
       hashedPassword: hashPassword(password),
-      plan: 'FREE',
     },
-    select: {
-      id: true,
-      email: true,
-    },
+    select: { id: true, email: true },
   });
 
-  return NextResponse.json({ success: true, user }, { status: 201 });
+  const trialCourse = await prisma.course.findFirst({ where: { published: true }, orderBy: { sortOrder: 'asc' } });
+  if (trialCourse) {
+    await prisma.enrollment.create({ data: { userId: user.id, courseId: trialCourse.id } });
+  }
+
+  await writeAudit('register', email, user.id, ip);
+  return NextResponse.json({ ok: true }, { status: 201 });
 }

@@ -1,24 +1,24 @@
 import type { Metadata } from 'next';
+import { Fraunces, Source_Sans_3 } from 'next/font/google';
 import './globals.css';
-import { Providers } from '../components/Providers';
+import { Providers } from '@/components/Providers';
+
+const display = Fraunces({ subsets: ['latin'], variable: '--font-display' });
+const sans = Source_Sans_3({ subsets: ['latin'], variable: '--font-sans' });
 
 export const metadata: Metadata = {
-  title: 'HablaSpeak – Domina el inglés con IA',
+  title: 'HablaCampus · Inglés para el trabajo',
   description:
-    'Practica inglés conversacional con un entrevistador de IA. Mejora tu pronunciación, gramática y fluidez en tiempo real.',
-  keywords: ['inglés', 'aprender inglés', 'IA', 'práctica de idiomas', 'entrevista trabajo'],
+    'Campus de cursos de inglés para el trabajo. Temarios, exámenes, tutor personal y panel de administración.',
 };
 
-// Script inline para evitar flash de tema (FOUC) antes de que React cargue
 const themeScript = `
-(function() {
+(function(){
   try {
-    var saved = localStorage.getItem('hablaspeak-theme');
-    var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    if (saved === 'dark' || (!saved && prefersDark)) {
-      document.documentElement.classList.add('dark');
-    }
-  } catch(e) {}
+    var saved = localStorage.getItem('hablacampus-theme');
+    var dark = saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    if (dark) document.documentElement.classList.add('dark');
+  } catch (e) {}
 })();
 `;
 
@@ -26,19 +26,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="es" suppressHydrationWarning>
       <head>
-        {/* Anti-FOUC: aplicar tema antes del primer render */}
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap"
-          rel="stylesheet"
-        />
       </head>
-      <body>
-        <Providers>
-          {children}
-        </Providers>
+      <body className={`${display.variable} ${sans.variable}`}>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

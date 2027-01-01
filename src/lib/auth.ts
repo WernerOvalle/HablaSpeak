@@ -1,69 +1,90 @@
-import { NextAuthOptions } from 'next-auth';
+import type { NextAuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import { prisma } from './prisma';
 import { verifyPassword } from './password';
-import { updateUserStreakIfNeeded } from './streak';
+import { writeAudit } from './audit';
+
+const MAX_FAILURES = 8;
+const LOCK_MS = 15 * 60 * 1000;
 
 export const authOptions: NextAuthOptions = {
   providers: [
     CredentialsProvider({
       name: 'Credentials',
       credentials: {
-        email: { label: 'Email', type: 'email', placeholder: 'admin@hablaspeak.com' },
+        email: { label: 'Email', type: 'email' },
         password: { label: 'Password', type: 'password' },
       },
       async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) return null;
-        const user = await prisma.user.findUnique({
-          where: { email: credentials.email },
+        const email = credentials?.email?.trim().toLowerCase();
+        const password = credentials?.password;
+        if (!email || !password) return null;
+
+        const user = await prisma.user.findUnique({ where: { email } });
+        if (!user || !user.active) return null;
+
+        if (user.lockedUntil && user.lockedUntil.getTime() > Date.now()) {
+          return null;
+        }
+
+        const valid = verifyPassword(password, user.hashedPassword);
+        if (!valid) {
+          const failedLogins = user.failedLogins + 1;
+          await prisma.user.update({
+            where: { id: user.id },
+            data: {
+              failedLogins,
+              lockedUntil: failedLogins >= MAX_FAILURES ? new Date(Date.now() + LOCK_MS) : null,
+            },
+          });
+          await writeAudit('login.failed', email, user.id);
+          return null;
+        }
+
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        const sameDay = user.lastSeenAt.toISOString().slice(0, 10) === new Date().toISOString().slice(0, 10);
+        const continued = user.lastSeenAt.toISOString().slice(0, 10) === yesterday.toISOString().slice(0, 10);
+
+        await prisma.user.update({
+          where: { id: user.id },
+          data: {
+            failedLogins: 0,
+            lockedUntil: null,
+            lastSeenAt: new Date(),
+            streakCurrent: sameDay ? user.streakCurrent : continued ? user.streakCurrent + 1 : 1,
+          },
         });
 
-        if (!user || !verifyPassword(credentials.password, user.hashedPassword)) {
-          return null;
-        }
-
-        if (!user.active) {
-          return null;
-        }
-
-        const syncedUser = await updateUserStreakIfNeeded(user);
-        const isAdmin = syncedUser.role === 'ADMIN';
-        const isPremium = isAdmin || syncedUser.plan === 'PREMIUM';
-
         return {
-          id: syncedUser.id,
-          email: syncedUser.email,
-          name: syncedUser.name,
-          isPremium,
-          isAdmin,
-          role: syncedUser.role,
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          role: user.role,
+          membership: user.membership,
         };
       },
     }),
   ],
-  session: { strategy: 'jwt' },
+  session: { strategy: 'jwt', maxAge: 60 * 60 * 8 },
+  pages: { signIn: '/login' },
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
-        token.isPremium = user.isPremium;
-        token.isAdmin = user.isAdmin;
         token.role = user.role;
+        token.membership = user.membership;
       }
-
       return token;
     },
     async session({ session, token }) {
       if (session.user) {
         session.user.id = token.id || '';
-        session.user.email = session.user.email || '';
-        session.user.isPremium = Boolean(token.isPremium);
-        session.user.isAdmin = Boolean(token.isAdmin);
         session.user.role = token.role;
+        session.user.membership = token.membership;
       }
-
       return session;
     },
   },
-  secret: process.env.NEXTAUTH_SECRET || 'hablaspeak-super-secret',
+  secret: process.env.NEXTAUTH_SECRET,
 };
