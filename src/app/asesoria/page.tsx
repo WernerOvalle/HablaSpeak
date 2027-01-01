@@ -44,7 +44,7 @@ export default function AdvicePage() {
             <select className="field" name="interest" defaultValue="Presencial">
               <option>Presencial</option>
               <option>En línea</option>
-              <option>Call center</option>
+              <option>Inglés general</option>
             </select>
           </label>
           <button className="btn btn-accent" type="submit">Enviar solicitud</button>

@@ -3,6 +3,8 @@ import { getCurrentUser } from '@/lib/session';
 import { prisma } from '@/lib/prisma';
 import { courseProgress } from '@/lib/progress';
 import { StreakFlame } from '@/components/StreakFlame';
+import { BarChart, ColumnChart } from '@/components/CampusCharts';
+import { studentDashboard } from '@/lib/dashboard';
 
 export default async function ProgressPage() {
   const user = await getCurrentUser();
@@ -20,11 +22,18 @@ export default async function ProgressPage() {
     slug: item.course.slug,
     progress: await courseProgress(user.id, item.courseId),
   })));
+  const dashboard = await studentDashboard(user.id);
 
   return (
     <main style={{ display: 'grid', gap: 16 }}>
       <h1>Tu progreso</h1>
       <StreakFlame days={user.streakCurrent} />
+      <p className="muted">Avance medio: {dashboard.average}%</p>
+      <div className="chart-grid">
+        <BarChart title="Avance por curso" items={dashboard.courseBars} suffix="%" />
+        <ColumnChart title="Actividad de 14 días" items={dashboard.activity} />
+      </div>
+      {dashboard.scores.length ? <BarChart title="Notas de examen" items={dashboard.scores} suffix="%" /> : null}
       {rows.map((row) => (
         <Link key={row.slug} href={`/app/cursos/${row.slug}`} className="card" style={{ padding: 16 }}>
           <strong>{row.title}</strong>

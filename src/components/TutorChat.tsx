@@ -18,9 +18,9 @@ type SpeechRecognitionLike = {
 };
 
 const prompts = [
-  'Quiero practicar pronunciación para una llamada',
+  'Quiero practicar pronunciación',
   'Revisa mi progreso y dime qué estudiar hoy',
-  'Ayúdame con un correo de trabajo',
+  'Ayúdame a presentarme en inglés',
 ];
 
 function getRecognition() {
@@ -181,7 +181,7 @@ export function TutorChat({ initial }: { initial: Message[] }) {
         ))}
       </div>
       <div ref={boxRef} className="tutor-thread">
-        {messages.length === 0 ? <p className="muted">Pregunta sobre un curso, tu progreso, una llamada o tu entrevista.</p> : null}
+        {messages.length === 0 ? <p className="muted">Pregunta sobre un curso, tu progreso o una frase que quieras practicar.</p> : null}
         {messages.map((message, index) => (
           <article key={`${message.role}-${index}`} className={message.role === 'user' ? 'bubble user' : 'bubble tutor'}>
             <strong>{message.role === 'user' ? 'Tú' : 'Tutor'}</strong>

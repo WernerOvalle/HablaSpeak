@@ -4,9 +4,9 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 const steps = [
-  { label: 'Saludo profesional', detail: 'Thank you for calling. How can I help you today?' },
-  { label: 'Confirmar el problema', detail: 'So, if I understand correctly, you cannot log in.' },
-  { label: 'Cerrar con siguiente paso', detail: 'I will send the reset link now. Anything else?' },
+  { label: 'Saludar', detail: 'Hello. My name is María. Nice to meet you.' },
+  { label: 'Presentarte', detail: 'I am a student. I practice English every day.' },
+  { label: 'Hacer una pregunta', detail: 'Can you help me, please? Where is the classroom?' },
 ];
 
 export function LandingHero() {
@@ -24,19 +24,20 @@ export function LandingHero() {
   return (
     <section className="shell hero-grid landing-hero">
       <div className="reveal">
-        <span className="chip live-chip"><i /> Campus para estudiantes</span>
-        <h1>Inglés para el trabajo, con tu campus en el bolsillo.</h1>
+        <span className="chip live-chip"><i /> Campus para aprender inglés</span>
+        <h1>Aprende inglés con tu campus, a tu ritmo.</h1>
         <p className="muted hero-copy">
-          Entra a tus cursos, temarios, exámenes y tutor personal. La práctica sigue disponible 24/7, también fuera de clase.
+          Cursos, práctica y un tutor personal en un solo lugar. Entra cuando quieras, también fuera de clase. La práctica sigue disponible 24/7.
         </p>
         <div className="hero-actions">
           <Link href="/login" className="btn btn-primary">Entrar al campus</Link>
           <Link href="/asesoria" className="btn btn-accent">Pedir información</Link>
         </div>
-        <div className="hero-stat">
-          <strong>24/7</strong>
-          <div className="muted">práctica y tutor</div>
-        </div>
+        <ul className="hero-points">
+          <li>Desde el teléfono o la computadora</li>
+          <li>Tutor y práctica 24/7</li>
+          <li>Tu academia ve tu avance</li>
+        </ul>
       </div>
 
       <div className="card lesson-card reveal delay-2">
@@ -44,8 +45,8 @@ export function LandingHero() {
           <p className="chip">Vista del alumno</p>
           <span className="live-pill"><i /> En práctica</span>
         </div>
-        <h2>Hoy toca: apertura de llamada</h2>
-        <p className="muted">Inglés para call center</p>
+        <h2>Hoy toca: conversación básica</h2>
+        <p className="muted">Inglés general</p>
         <div className="lesson-steps">
           {steps.map((step, index) => (
             <div key={step.label} className={index === active ? 'lesson-step active' : index < active ? 'lesson-step done' : 'lesson-step'}>

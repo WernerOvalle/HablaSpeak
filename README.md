@@ -1,6 +1,6 @@
 # HablaCampus
 
-Plataforma de inglés para el trabajo, pensada para academias en Guatemala y Centroamérica.
+Plataforma para aprender inglés, pensada para academias en Guatemala y Centroamérica.
 
 Es un producto B2B: la academia lo usa en su propio servidor. Incluye campus del alumno, panel de administración, cursos, temarios, enlaces de contenido, exámenes, tutor personal y laboratorio de práctica. Administración crea alumnos, activa o desactiva su membresía, restablece contraseñas y ve el progreso de cada estudiante. Cada alumno puede cambiar su propia contraseña.
 

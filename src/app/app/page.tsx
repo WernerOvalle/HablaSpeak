@@ -3,6 +3,8 @@ import { getCurrentUser } from '@/lib/session';
 import { prisma } from '@/lib/prisma';
 import { courseProgress } from '@/lib/progress';
 import { StreakFlame } from '@/components/StreakFlame';
+import { BarChart, ColumnChart } from '@/components/CampusCharts';
+import { studentDashboard } from '@/lib/dashboard';
 
 export default async function StudentHome() {
   const user = await getCurrentUser();
@@ -24,6 +26,7 @@ export default async function StudentHome() {
       progress: await courseProgress(user.id, item.courseId),
     }))
   );
+  const dashboard = await studentDashboard(user.id);
 
   return (
     <main style={{ display: 'grid', gap: 16 }}>
@@ -34,9 +37,15 @@ export default async function StudentHome() {
         <StreakFlame days={user.streakCurrent} />
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <Link href="/app/tutor" className="btn btn-primary">Hablar con mi tutor</Link>
-          <Link href="/app/practica" className="btn btn-ghost">Practicar entrevista</Link>
+          <Link href="/app/practica" className="btn btn-ghost">Practicar inglés</Link>
         </div>
       </section>
+
+      <div className="chart-grid">
+        <BarChart title="Tu avance por curso" items={dashboard.courseBars} suffix="%" />
+        <ColumnChart title="Tu actividad de 14 días" items={dashboard.activity} />
+      </div>
+      {dashboard.scores.length ? <BarChart title="Tus notas de examen" items={dashboard.scores} suffix="%" /> : null}
 
       <section className="cards-3">
         {cards.map((item) => (

@@ -6,7 +6,7 @@ import { signOut } from 'next-auth/react';
 import { CampusMenu } from './CampusMenu';
 
 const links = [
-  ['/admin', 'Resumen'],
+  ['/admin', 'Dashboard'],
   ['/admin/cursos', 'Cursos'],
   ['/admin/examenes', 'Exámenes'],
   ['/admin/usuarios', 'Usuarios'],

@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { courseProgress } from '@/lib/progress';
 import { membershipLabel } from '@/lib/access';
+import { BarChart } from '@/components/CampusCharts';
 
 export default async function AdminProgressPage() {
   const students = await prisma.user.findMany({
@@ -42,7 +43,13 @@ export default async function AdminProgressPage() {
         <h2 style={{ marginBottom: 6 }}>Progreso de alumnos</h2>
         <p className="muted">Avance por curso, último examen y membresía de cada estudiante.</p>
       </div>
-      {rows.length === 0 ? <p className="muted">Todavía no hay alumnos.</p> : null}
+      {rows.length === 0 ? <p className="muted">Todavía no hay alumnos.</p> : (
+        <BarChart
+          title="Avance medio por alumno"
+          items={rows.map((student) => ({ label: student.name, value: student.average }))}
+          suffix="%"
+        />
+      )}
       {rows.map((student) => (
         <article key={student.id} className="card" style={{ padding: 16, display: 'grid', gap: 10 }}>
           <div>

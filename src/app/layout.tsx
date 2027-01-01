@@ -7,9 +7,9 @@ const display = Fraunces({ subsets: ['latin'], variable: '--font-display' });
 const sans = Source_Sans_3({ subsets: ['latin'], variable: '--font-sans' });
 
 export const metadata: Metadata = {
-  title: 'HablaCampus · Inglés para el trabajo',
+  title: 'HablaCampus · Aprende inglés',
   description:
-    'Campus de cursos de inglés para el trabajo. Temarios, exámenes, tutor personal y panel de administración.',
+    'Campus para aprender inglés: cursos, temarios, exámenes, tutor personal y panel de administración.',
 };
 
 const themeScript = `
