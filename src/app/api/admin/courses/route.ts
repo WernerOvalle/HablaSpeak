@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { guardAdmin } from '@/lib/admin';
 import { cleanText } from '@/lib/security';
 import { writeAudit } from '@/lib/audit';
+import { resolveCatalogLevel } from '@/lib/level-catalog';
 
 export async function GET() {
   const gate = await guardAdmin();
@@ -20,9 +21,10 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
   const title = cleanText(body?.title, 80);
   const summary = cleanText(body?.summary, 280);
-  const level = cleanText(body?.level, 40) || 'Inicial';
+  const level = await resolveCatalogLevel(body?.level);
   const slug = cleanText(body?.slug, 60)?.toLowerCase().replace(/[^a-z0-9-]/g, '-');
   if (!title || !summary || !slug) return NextResponse.json({ error: 'Título, resumen y slug son obligatorios.' }, { status: 400 });
+  if (!level) return NextResponse.json({ error: 'Elige un nivel del catálogo.' }, { status: 400 });
 
   const course = await prisma.course.create({
     data: {

@@ -15,7 +15,7 @@ export function PublicHeader() {
       </nav>
       <CampusMenu
         label="Menú público"
-        greeting="Inglés para el trabajo"
+        greeting="Aprende inglés"
         items={[
           { href: '/asesoria', label: 'Contacto', group: 'Campus' },
           { href: '/login', label: 'Entrar', group: 'Campus', accent: true },

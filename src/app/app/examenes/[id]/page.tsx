@@ -30,6 +30,7 @@ export default async function TakeExamPage({ params }: { params: Promise<{ id: s
           questions={exam.questions.map((question) => ({
             id: question.id,
             prompt: question.prompt,
+            kind: question.kind,
             options: Array.isArray(question.options) ? question.options.map(String) : [],
           }))}
         />

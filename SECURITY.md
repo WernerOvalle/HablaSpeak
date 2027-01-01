@@ -11,6 +11,10 @@
 - Enlaces de contenido solo `https` de YouTube, Vimeo, Drive, Docs o Zoom.
 - Las respuestas correctas del examen no se envían al navegador antes de entregar.
 - Registro de auditoría para acciones de administración.
+- Cabeceras de seguridad y política de contenido en todas las rutas.
+- Un alumno no puede entrar al panel ni usar las API de administración.
+- Las respuestas correctas del examen no viajan al navegador antes de entregar.
+- `pnpm test` y `pnpm test:security` cubren estos controles.
 
 ## Cadena de suministro
 
@@ -25,3 +29,5 @@ Las notificaciones usan `sileo` 0.1.6. La familia de `motion` queda fijada en ve
 - Cambia `NEXTAUTH_SECRET`, las claves de demo y la contraseña de PostgreSQL.
 - Sirve la app detrás de HTTPS.
 - No publiques `.env`.
+- Conserva los respaldos diarios del volumen `backups` fuera del servidor.
+- Administración puede restablecer la contraseña de un alumno. Esa acción queda en auditoría.

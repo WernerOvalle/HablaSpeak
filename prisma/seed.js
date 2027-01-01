@@ -19,7 +19,7 @@ const courses = [
   {
     slug: 'ingles-desde-cero',
     title: 'Inglés desde cero',
-    summary: 'Base para hablar en clase y en el trabajo: saludos, rutina, preguntas y presente simple.',
+    summary: 'Base para hablar en clase y en la vida diaria: saludos, rutina, preguntas y presente simple.',
     level: 'Inicial',
     weeks: 12,
     sortOrder: 1,
@@ -42,7 +42,7 @@ const courses = [
       },
       {
         title: 'Rutina y presente simple',
-        goal: 'Contar tu día de estudio y de trabajo.',
+        goal: 'Contar tu día de estudio y tus actividades.',
         contents: [
           ['Presente simple en la vida diaria', 'ARTICLE', null, 'I study every morning. She works in the afternoon. Do you practice at night? Recuerda la -s en he, she e it.'],
           ['Mi rutina de estudio', 'ARTICLE', null, 'After class I review new words. Then I practice with the tutor. On weekends I speak with a partner. Cuenta tu rutina en cinco oraciones.'],
@@ -83,9 +83,9 @@ const courses = [
   },
   {
     slug: 'ingles-call-center',
-    title: 'Inglés para call center',
-    summary: 'Apertura de llamada, verificación, empatía, objeciones y cierre profesional.',
-    level: 'Laboral',
+    title: 'Conversación diaria',
+    summary: 'Saludar, pedir ayuda, aclarar una idea y cerrar una conversación con naturalidad.',
+    level: 'Básico',
     weeks: 10,
     sortOrder: 2,
     modules: [
@@ -123,7 +123,7 @@ const courses = [
       },
     ],
     exam: {
-      title: 'Examen de apertura',
+      title: 'Examen de conversación',
       questions: [
         {
           prompt: 'What is the best opening line?',
@@ -148,9 +148,9 @@ const courses = [
   },
   {
     slug: 'entrevistas-bilingues',
-    title: 'Entrevistas bilingües',
-    summary: 'Presentación personal, experiencia, fortalezas y preguntas para el reclutador.',
-    level: 'Laboral',
+    title: 'Hablar de ti',
+    summary: 'Presentación personal, gustos, experiencia y preguntas para seguir conversando.',
+    level: 'Básico',
     weeks: 6,
     sortOrder: 3,
     modules: [
@@ -179,7 +179,7 @@ const courses = [
       },
     ],
     exam: {
-      title: 'Examen de entrevista',
+      title: 'Examen de presentación',
       questions: [
         {
           prompt: 'Which answer is more professional?',
@@ -197,16 +197,16 @@ const courses = [
           prompt: 'What is a good closing question?',
           options: ['How much vacation do I get on day one?', 'What does success look like in the first month?', 'Can I leave early every Friday?'],
           correct: 'What does success look like in the first month?',
-          explanation: 'Una buena pregunta de cierre muestra interés en el trabajo.',
+          explanation: 'Una buena pregunta de cierre muestra interés y mantiene la conversación.',
         },
       ],
     },
   },
   {
     slug: 'atencion-al-cliente',
-    title: 'Atención al cliente',
-    summary: 'Recibir una solicitud, aclarar el problema y dar una solución clara en inglés.',
-    level: 'Laboral',
+    title: 'Pedir y dar información',
+    summary: 'Escuchar una solicitud, aclarar el problema y responder con claridad en inglés.',
+    level: 'Intermedio',
     weeks: 8,
     sortOrder: 4,
     modules: [
@@ -236,7 +236,7 @@ const courses = [
       },
     ],
     exam: {
-      title: 'Examen de atención al cliente',
+      title: 'Examen de pedir información',
       questions: [
         {
           prompt: 'The customer speaks too fast. What do you say?',
@@ -255,9 +255,9 @@ const courses = [
   },
   {
     slug: 'correos-y-chat',
-    title: 'Correos y chat de trabajo',
-    summary: 'Mensajes cortos para confirmar citas, pedir información y dar seguimiento.',
-    level: 'Laboral',
+    title: 'Escritura y mensajes',
+    summary: 'Mensajes cortos para confirmar planes, pedir información y dar seguimiento.',
+    level: 'Intermedio',
     weeks: 6,
     sortOrder: 5,
     modules: [
@@ -286,7 +286,7 @@ const courses = [
       },
     ],
     exam: {
-      title: 'Examen de correos',
+      title: 'Examen de escritura',
       questions: [
         {
           prompt: 'Which subject line is clearer?',
@@ -305,9 +305,9 @@ const courses = [
   },
   {
     slug: 'pronunciacion-laboral',
-    title: 'Pronunciación para el trabajo',
-    summary: 'Sonidos clave, ritmo y frases para que te entiendan en una llamada o entrevista.',
-    level: 'Laboral',
+    title: 'Pronunciación',
+    summary: 'Sonidos clave, ritmo y frases para que te entiendan al hablar inglés.',
+    level: 'Básico',
     weeks: 6,
     sortOrder: 6,
     modules: [
@@ -355,9 +355,9 @@ const courses = [
   },
   {
     slug: 'ventas-y-seguimiento',
-    title: 'Ventas y seguimiento',
-    summary: 'Presentar una opción, responder objeciones y dar seguimiento sin presionar.',
-    level: 'Laboral',
+    title: 'Inglés para situaciones reales',
+    summary: 'Preguntar, comparar opciones y responder con claridad en la vida diaria.',
+    level: 'Intermedio',
     weeks: 6,
     sortOrder: 7,
     modules: [
@@ -385,7 +385,7 @@ const courses = [
       },
     ],
     exam: {
-      title: 'Examen de ventas',
+      title: 'Examen de situaciones reales',
       questions: [
         {
           prompt: 'What should you do before recommending a plan?',
@@ -405,18 +405,30 @@ const courses = [
 ];
 
 async function syncCourse(courseData, studentId) {
-  const course = await prisma.course.upsert({
+  const existing = await prisma.course.findUnique({
     where: { slug: courseData.slug },
-    update: {
-      title: courseData.title,
-      summary: courseData.summary,
-      level: courseData.level,
-      weeks: courseData.weeks,
-      minMembership: 'TRIAL',
-      sortOrder: courseData.sortOrder,
-      published: true,
-    },
-    create: {
+    include: { modules: { select: { id: true } }, exams: { select: { id: true } } },
+  });
+
+  if (existing && existing.title !== courseData.title) {
+    const legacyTitles = [
+      'Inglés para call center',
+      'Entrevistas bilingües',
+      'Atención al cliente',
+      'Correos y chat de trabajo',
+      'Pronunciación para el trabajo',
+      'Ventas y seguimiento',
+    ];
+    if (legacyTitles.includes(existing.title)) {
+      await prisma.course.update({
+        where: { id: existing.id },
+        data: { title: courseData.title, summary: courseData.summary, level: courseData.level },
+      });
+    }
+  }
+
+  const course = existing || await prisma.course.create({
+    data: {
       slug: courseData.slug,
       title: courseData.title,
       summary: courseData.summary,
@@ -427,15 +439,7 @@ async function syncCourse(courseData, studentId) {
     },
   });
 
-  const existingModules = await prisma.module.findMany({
-    where: { courseId: course.id },
-    orderBy: { sortOrder: 'asc' },
-    select: { title: true },
-  });
-  const currentTitles = existingModules.map((item) => item.title).join('|');
-  const wantedTitles = courseData.modules.map((item) => item.title).join('|');
-  if (currentTitles !== wantedTitles) {
-    await prisma.module.deleteMany({ where: { courseId: course.id } });
+  if (!existing || existing.modules.length === 0) {
     for (const [index, mod] of courseData.modules.entries()) {
       const created = await prisma.module.create({
         data: { courseId: course.id, title: mod.title, goal: mod.goal, sortOrder: index + 1 },
@@ -455,45 +459,142 @@ async function syncCourse(courseData, studentId) {
     }
   }
 
-  const existingExam = await prisma.exam.findFirst({
-    where: { courseId: course.id },
-    orderBy: { createdAt: 'asc' },
-  });
-  const exam = existingExam
-    ? await prisma.exam.update({
-        where: { id: existingExam.id },
-        data: {
-          title: courseData.exam.title,
-          instructions: 'Elige una respuesta. Tienes 3 intentos. El mínimo para aprobar es 70%.',
-          status: 'PUBLISHED',
-        },
-      })
-    : await prisma.exam.create({
-        data: {
-          courseId: course.id,
-          title: courseData.exam.title,
-          instructions: 'Elige una respuesta. Tienes 3 intentos. El mínimo para aprobar es 70%.',
-        },
-      });
+  if (existing && existing.exams.length > 0) {
+    const legacyExamTitles = {
+      'Examen de apertura': courseData.exam.title,
+      'Examen de entrevista': courseData.exam.title,
+      'Examen de atención al cliente': courseData.exam.title,
+      'Examen de correos': courseData.exam.title,
+      'Examen de ventas': courseData.exam.title,
+    };
+    const exams = await prisma.exam.findMany({ where: { courseId: course.id }, select: { id: true, title: true } });
+    for (const exam of exams) {
+      const nextTitle = legacyExamTitles[exam.title];
+      if (nextTitle && nextTitle !== exam.title) {
+        await prisma.exam.update({ where: { id: exam.id }, data: { title: nextTitle } });
+      }
+    }
+  }
 
-  await prisma.question.deleteMany({ where: { examId: exam.id } });
-  for (const [index, question] of courseData.exam.questions.entries()) {
-    await prisma.question.create({
+  if (!existing || existing.exams.length === 0) {
+    const exam = await prisma.exam.create({
       data: {
-        examId: exam.id,
-        prompt: question.prompt,
-        options: question.options,
-        correct: question.correct,
-        explanation: question.explanation,
-        sortOrder: index + 1,
+        courseId: course.id,
+        title: courseData.exam.title,
+        instructions: 'Elige una respuesta. Tienes 3 intentos. El mínimo para aprobar es 70%.',
       },
     });
+    for (const [index, question] of courseData.exam.questions.entries()) {
+      await prisma.question.create({
+        data: {
+          examId: exam.id,
+          kind: 'MULTIPLE_CHOICE',
+          prompt: question.prompt,
+          options: question.options,
+          correct: question.correct,
+          explanation: question.explanation,
+          sortOrder: index + 1,
+        },
+      });
+    }
+  }
+
+  if (courseData.slug === 'ingles-desde-cero') {
+    const exam = await prisma.exam.findFirst({
+      where: { courseId: course.id },
+      include: { questions: true },
+      orderBy: { createdAt: 'asc' },
+    });
+    if (exam && exam.instructions === 'Elige una respuesta. Tienes 3 intentos. El mínimo para aprobar es 70%.') {
+      await prisma.exam.update({
+        where: { id: exam.id },
+        data: { instructions: 'Elige o completa la palabra correcta. Tienes 3 intentos. El mínimo para aprobar es 70%.' },
+      });
+    }
+    if (exam && !exam.questions.some((question) => question.kind === 'FILL_BLANK')) {
+      await prisma.question.create({
+        data: {
+          examId: exam.id,
+          kind: 'FILL_BLANK',
+          prompt: 'I ___ a student.',
+          options: ['am', 'is', 'are'],
+          correct: 'am',
+          explanation: 'Con I se usa am: I am a student.',
+          sortOrder: exam.questions.length + 1,
+        },
+      });
+    }
   }
 
   await prisma.enrollment.upsert({
     where: { userId_courseId: { userId: studentId, courseId: course.id } },
     update: {},
     create: { userId: studentId, courseId: course.id },
+  });
+}
+
+async function seedDemoActivity(studentId) {
+  if ((await prisma.contentProgress.count({ where: { userId: studentId } })) > 0) return;
+
+  const published = await prisma.course.findMany({
+    where: { published: true },
+    orderBy: { sortOrder: 'asc' },
+    include: {
+      modules: { include: { contents: { orderBy: { sortOrder: 'asc' } } }, orderBy: { sortOrder: 'asc' } },
+      exams: { orderBy: { createdAt: 'asc' }, take: 1 },
+    },
+  });
+
+  const completionPlan = [0.7, 0.45, 0.3, 0.2, 0.55, 0.15, 0.4];
+  for (const [courseIndex, course] of published.entries()) {
+    const contents = course.modules.flatMap((mod) => mod.contents);
+    const take = Math.max(1, Math.round(contents.length * (completionPlan[courseIndex] || 0.25)));
+    for (const [index, content] of contents.slice(0, take).entries()) {
+      const completedAt = new Date();
+      completedAt.setDate(completedAt.getDate() - ((index + courseIndex) % 12));
+      await prisma.contentProgress.upsert({
+        where: { userId_contentId: { userId: studentId, contentId: content.id } },
+        update: {},
+        create: { userId: studentId, contentId: content.id, completedAt },
+      });
+    }
+
+    const exam = course.exams[0];
+    if (exam && courseIndex < 3) {
+      const createdAt = new Date();
+      createdAt.setDate(createdAt.getDate() - (courseIndex + 1));
+      await prisma.examAttempt.create({
+        data: {
+          examId: exam.id,
+          userId: studentId,
+          score: [82, 64, 91][courseIndex],
+          passed: [82, 64, 91][courseIndex] >= 70,
+          answers: {},
+          createdAt,
+        },
+      });
+    }
+  }
+
+  const tutorDays = [1, 2, 4, 6];
+  for (const daysAgo of tutorDays) {
+    const createdAt = new Date();
+    createdAt.setDate(createdAt.getDate() - daysAgo);
+    await prisma.tutorMessage.create({
+      data: { userId: studentId, role: 'user', content: '¿Cómo abro una llamada con cortesía?', createdAt },
+    });
+  }
+
+  const practiceAt = new Date();
+  practiceAt.setDate(practiceAt.getDate() - 3);
+  await prisma.practiceSession.create({
+    data: {
+      userId: studentId,
+      scenario: 'opening',
+      transcript: { answer: 'Thank you for calling. How can I help you today?' },
+      feedback: 'Buen inicio. Mantén el tono cordial.',
+      createdAt: practiceAt,
+    },
   });
 }
 
@@ -509,7 +610,7 @@ async function main() {
     create: {
       id: 'academy',
       name: 'HablaCampus',
-      tagline: 'Inglés para el trabajo en Centroamérica',
+      tagline: 'Aprende inglés en Centroamérica',
       city: 'Ciudad de Guatemala',
       country: 'Guatemala',
       whatsapp: '+502 0000 0000',
@@ -526,14 +627,22 @@ async function main() {
   for (const [id, name, city, address, phone] of branches) {
     await prisma.branch.upsert({
       where: { id },
-      update: { name, city, address, phone },
+      update: {},
       create: { id, name, city, address, phone },
     });
   }
 
+  const levelCount = await prisma.level.count();
+  if (levelCount === 0) {
+    const defaults = ['Inicial', 'Básico', 'Intermedio', 'Avanzado'];
+    for (const [index, name] of defaults.entries()) {
+      await prisma.level.create({ data: { name, sortOrder: index + 1 } });
+    }
+  }
+
   const admin = await prisma.user.upsert({
     where: { email: adminEmail },
-    update: { hashedPassword: hashPassword(adminPassword), role: 'ADMIN', active: true, name: 'Dirección HablaCampus' },
+    update: {},
     create: {
       email: adminEmail,
       name: 'Dirección HablaCampus',
@@ -545,17 +654,13 @@ async function main() {
 
   const student = await prisma.user.upsert({
     where: { email: studentEmail },
-    update: {
-      hashedPassword: hashPassword(studentPassword),
-      active: true,
-      branchId: 'campus-central',
-      name: 'María López',
-    },
+    update: {},
     create: {
       email: studentEmail,
       name: 'María López',
       hashedPassword: hashPassword(studentPassword),
       active: true,
+      level: 'Básico',
       modality: 'PRESENCIAL',
       branchId: 'campus-central',
       streakCurrent: 6,
@@ -566,11 +671,21 @@ async function main() {
     await syncCourse(courseData, student.id);
   }
 
+  await seedDemoActivity(student.id);
+
+  await prisma.announcement.updateMany({
+    where: { title: 'Simulacro de entrevista' },
+    data: {
+      title: 'Práctica de conversación',
+      body: 'Puedes practicar inglés todos los días en el laboratorio del campus.',
+    },
+  });
+
   if ((await prisma.announcement.count()) === 0) {
     await prisma.announcement.createMany({
       data: [
         { title: 'Club de conversación', body: 'Esta semana hay club en línea el jueves a las 7:00 p. m.' },
-        { title: 'Simulacro de entrevista', body: 'Puedes practicar entrevistas en el laboratorio del campus.' },
+        { title: 'Práctica de conversación', body: 'Puedes practicar inglés todos los días en el laboratorio del campus.' },
       ],
     });
   }

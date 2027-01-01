@@ -4,6 +4,8 @@ import { getCurrentUser } from '@/lib/session';
 import { prisma } from '@/lib/prisma';
 import { canAccessCourse } from '@/lib/access';
 import { contentKindLabel } from '@/lib/content-label';
+import { normalizeLevel } from '@/lib/levels';
+import { listLevelNames } from '@/lib/level-catalog';
 
 export default async function CourseDetail({ params }: { params: Promise<{ slug: string }> }) {
   const user = await getCurrentUser();
@@ -33,7 +35,7 @@ export default async function CourseDetail({ params }: { params: Promise<{ slug:
   return (
     <main style={{ display: 'grid', gap: 16 }}>
       <section>
-        <span className="chip">{course.level}</span>
+        <span className="chip">{normalizeLevel(course.level, await listLevelNames())}</span>
         <h1>{course.title}</h1>
         <p className="muted">{course.summary}</p>
       </section>

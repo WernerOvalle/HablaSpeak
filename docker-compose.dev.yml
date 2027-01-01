@@ -9,6 +9,11 @@ services:
       - "5432:5432"
     volumes:
       - pgdata_dev:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hablacampus -d hablacampus"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
 
   hablacampus:
     build:
@@ -20,13 +25,22 @@ services:
       DATABASE_URL: postgresql://hablacampus:hablacampus_dev_only@db:5432/hablacampus?schema=public
       NEXTAUTH_URL: http://localhost:3000
       NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-openrouter/free}
+      AI_PROVIDER: ${AI_PROVIDER:-}
+      DAILY_AI_LIMIT: ${DAILY_AI_LIMIT:-40}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@hablacampus.demo}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      STUDENT_EMAIL: ${STUDENT_EMAIL:-estudiante@hablacampus.demo}
+      STUDENT_PASSWORD: ${STUDENT_PASSWORD}
     volumes:
       - .:/app
       - /app/node_modules
     ports:
       - "3000:3000"
     depends_on:
-      - db
+      db:
+        condition: service_healthy
 
 volumes:
   pgdata_dev:

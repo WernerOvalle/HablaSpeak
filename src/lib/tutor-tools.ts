@@ -160,15 +160,16 @@ export async function executeTutorTool(userId: string, name: string, args: Recor
   if (name === 'get_my_progress') {
     const user = await prisma.user.findUnique({
       where: { id: userId },
-      select: { streakCurrent: true, name: true },
+      select: { streakCurrent: true, name: true, level: true },
     });
     const enrollments = await prisma.enrollment.findMany({
       where: { userId },
-      include: { course: { select: { id: true, title: true, slug: true } } },
+      include: { course: { select: { id: true, title: true, slug: true, level: true } } },
     });
     const courses = await Promise.all(enrollments.map(async (item) => ({
       title: item.course.title,
       slug: item.course.slug,
+      level: item.course.level,
       progress: await courseProgress(userId, item.course.id),
     })));
     const attempts = await prisma.examAttempt.findMany({
@@ -179,6 +180,7 @@ export async function executeTutorTool(userId: string, name: string, args: Recor
     });
     return {
       student: user?.name,
+      level: user?.level || 'Inicial',
       streak: user?.streakCurrent ?? 0,
       courses,
       recentExams: attempts.map((item) => ({ title: item.exam.title, score: item.score, passed: item.passed })),

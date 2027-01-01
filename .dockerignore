@@ -5,3 +5,5 @@ node_modules
 .env.local
 .env.*
 *.md
+coverage
+respaldos
