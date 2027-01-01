@@ -659,6 +659,18 @@ button, input, select, textarea {
   backdrop-filter: blur(16px);
 }
 
+.landing .btn-primary {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: white;
+  box-shadow: 0 10px 24px rgba(99, 102, 241, 0.28);
+}
+
+.landing .btn-accent {
+  background: rgba(34, 211, 238, 0.12);
+  color: #e0f7ff;
+  border: 1px solid rgba(103, 232, 249, 0.42);
+}
+
 .landing .btn-ghost {
   color: #f6f3ff;
   border-color: rgba(255, 255, 255, 0.18);
@@ -670,6 +682,8 @@ button, input, select, textarea {
 }
 
 .landing .live-pill { color: #d9d2ff; }
+
+.landing .hero-points li::before { background: #67e8f9; }
 
 .landing .lesson-card {
   background: rgba(8, 10, 18, 0.58);
@@ -736,9 +750,9 @@ body:has(.landing) .menu-link:focus-visible {
 }
 
 body:has(.landing) .menu-link.accent {
-  background: rgba(212, 101, 47, 0.18);
-  color: #ffb089;
-  border-color: rgba(212, 101, 47, 0.35);
+  background: rgba(99, 102, 241, 0.2);
+  color: #ddd6fe;
+  border-color: rgba(139, 124, 255, 0.4);
 }
 
 body:has(.landing) .menu-drawer .btn-ghost {
