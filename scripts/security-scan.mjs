@@ -1,3 +1,5 @@
+import { createHmac } from 'node:crypto';
+
 const base = process.env.SCAN_URL || 'http://127.0.0.1:3000';
 const adminEmail = process.env.ADMIN_EMAIL || 'admin@hablacampus.demo';
 const adminPassword = process.env.ADMIN_PASSWORD || 'CampusAdmin#2026!';
@@ -32,7 +34,51 @@ function cookieJar() {
   };
 }
 
-async function login(email, password) {
+function hotp(secret, counter) {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  const clean = secret.toUpperCase().replace(/=+$/g, '').replace(/\s+/g, '');
+  let bits = 0;
+  let value = 0;
+  const bytes = [];
+  for (const char of clean) {
+    const index = alphabet.indexOf(char);
+    if (index < 0) throw new Error('invalid totp secret');
+    value = (value << 5) | index;
+    bits += 5;
+    if (bits >= 8) {
+      bytes.push((value >>> (bits - 8)) & 255);
+      bits -= 8;
+    }
+  }
+  const key = Buffer.from(bytes);
+  const buf = Buffer.alloc(8);
+  buf.writeUInt32BE(Math.floor(counter / 0x100000000), 0);
+  buf.writeUInt32BE(counter >>> 0, 4);
+  const hmac = createHmac('sha1', key).update(buf).digest();
+  const offset = hmac[hmac.length - 1] & 0x0f;
+  const binary = ((hmac[offset] & 0x7f) << 24) | (hmac[offset + 1] << 16) | (hmac[offset + 2] << 8) | hmac[offset + 3];
+  return String(binary % 1_000_000).padStart(6, '0');
+}
+
+function totpCode(secret, at = Date.now()) {
+  return hotp(secret, Math.floor(at / 1000 / 30));
+}
+
+async function unusedTotp(secret, used) {
+  const minCounter = used.size ? Math.max(...used) : -1;
+  for (let attempt = 0; attempt < 40; attempt += 1) {
+    const current = Math.floor(Date.now() / 1000 / 30);
+    for (const counter of [current, current + 1]) {
+      if (counter <= minCounter) continue;
+      used.add(counter);
+      return hotp(secret, counter);
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+  }
+  throw new Error('could not get a fresh otp');
+}
+
+async function login(email, password, otp = '') {
   const jar = cookieJar();
   const csrfRes = await fetch(`${base}/api/auth/csrf`);
   jar.store(csrfRes);
@@ -41,6 +87,7 @@ async function login(email, password) {
     csrfToken,
     email,
     password,
+    otp,
     callbackUrl: `${base}/app`,
     json: 'true',
   });
@@ -292,6 +339,94 @@ results.push(await check('inactive membership blocks student login', async () =>
       body: JSON.stringify({ active: true }),
     });
     if (!on.ok) throw new Error(`reactivate status ${on.status}`);
+  }
+}));
+
+results.push(await check('otp stays optional until the account owner enables it', async () => {
+  if (!admin || !student || !studentId) throw new Error('sessions missing');
+  const anonymous = await fetch(`${base}/api/account/otp`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: base, 'Sec-Fetch-Site': 'same-origin' },
+    body: JSON.stringify({ action: 'setup', password: studentPassword }),
+  });
+  if (anonymous.status !== 401) throw new Error(`anonymous otp status ${anonymous.status}`);
+
+  const setup = await authed(student.jar, '/api/account/otp', {
+    method: 'POST',
+    body: JSON.stringify({ action: 'setup', password: studentPassword }),
+  });
+  const setupData = await setup.json();
+  if (!setup.ok || !setupData.secret) throw new Error(`setup status ${setup.status}`);
+  const secret = String(setupData.secret).replace(/\s+/g, '');
+  const used = new Set();
+  const confirmCode = await unusedTotp(secret, used);
+  const confirm = await authed(student.jar, '/api/account/otp', {
+    method: 'POST',
+    body: JSON.stringify({ action: 'confirm', code: confirmCode }),
+  });
+  if (!confirm.ok) throw new Error(`confirm status ${confirm.status}`);
+
+  try {
+    try {
+      await login(studentEmail, studentPassword);
+      throw new Error('student signed in without otp');
+    } catch (error) {
+      if (error instanceof Error && error.message === 'student signed in without otp') throw error;
+    }
+
+    const loginCode = await unusedTotp(secret, used);
+    student = await login(studentEmail, studentPassword, loginCode);
+  } finally {
+    const disable = await authed(admin.jar, `/api/admin/users/${studentId}/otp`, {
+      method: 'POST',
+      body: JSON.stringify({}),
+    });
+    if (!disable.ok) throw new Error(`admin disable status ${disable.status}`);
+    student = await login(studentEmail, studentPassword);
+  }
+}));
+
+results.push(await check('admin can enable and disable a personal otp', async () => {
+  if (!admin) throw new Error('admin session missing');
+  const setup = await authed(admin.jar, '/api/account/otp', {
+    method: 'POST',
+    body: JSON.stringify({ action: 'setup', password: adminPassword }),
+  });
+  const setupData = await setup.json();
+  if (!setup.ok || !setupData.secret) throw new Error(`admin setup status ${setup.status}`);
+  const secret = String(setupData.secret).replace(/\s+/g, '');
+  const used = new Set();
+  const confirm = await authed(admin.jar, '/api/account/otp', {
+    method: 'POST',
+    body: JSON.stringify({ action: 'confirm', code: await unusedTotp(secret, used) }),
+  });
+  if (!confirm.ok) throw new Error(`admin confirm status ${confirm.status}`);
+  try {
+    try {
+      await login(adminEmail, adminPassword);
+      throw new Error('admin signed in without otp');
+    } catch (error) {
+      if (error instanceof Error && error.message === 'admin signed in without otp') throw error;
+    }
+    admin = await login(adminEmail, adminPassword, await unusedTotp(secret, used));
+    const disable = await authed(admin.jar, '/api/account/otp', {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'disable',
+        password: adminPassword,
+        code: await unusedTotp(secret, used),
+      }),
+    });
+    if (!disable.ok) throw new Error(`admin disable status ${disable.status}`);
+  } finally {
+    admin = await login(adminEmail, adminPassword).catch(async () => {
+      const recovered = await login(adminEmail, adminPassword, await unusedTotp(secret, used));
+      await authed(recovered.jar, '/api/account/otp', {
+        method: 'POST',
+        body: JSON.stringify({ action: 'disable', password: adminPassword, code: await unusedTotp(secret, used) }),
+      });
+      return login(adminEmail, adminPassword);
+    });
   }
 }));
 

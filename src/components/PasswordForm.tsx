@@ -3,7 +3,7 @@
 import { FormEvent, useState } from 'react';
 import { notifyError, notifyOk } from '@/lib/notify';
 
-export function PasswordForm() {
+export function PasswordForm({ otpEnabled = false }: { otpEnabled?: boolean }) {
   const [busy, setBusy] = useState(false);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -18,6 +18,7 @@ export function PasswordForm() {
         currentPassword: form.get('currentPassword'),
         newPassword: form.get('newPassword'),
         confirmPassword: form.get('confirmPassword'),
+        otp: form.get('otp'),
       }),
     });
     const data = await res.json().catch(() => ({}));
@@ -36,6 +37,7 @@ export function PasswordForm() {
       <label><span className="label">Contraseña actual</span><input className="field" name="currentPassword" type="password" autoComplete="current-password" required /></label>
       <label><span className="label">Contraseña nueva</span><input className="field" name="newPassword" type="password" autoComplete="new-password" required minLength={10} /></label>
       <label><span className="label">Confirmar contraseña</span><input className="field" name="confirmPassword" type="password" autoComplete="new-password" required minLength={10} /></label>
+      {otpEnabled ? <label><span className="label">Código OTP</span><input className="field" name="otp" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required /></label> : null}
       <p className="muted">Mínimo 10 caracteres, con mayúscula, minúscula y número.</p>
       <button className="btn btn-primary" disabled={busy} type="submit">{busy ? 'Guardando…' : 'Guardar contraseña'}</button>
     </form>
