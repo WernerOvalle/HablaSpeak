@@ -5,6 +5,7 @@ import { courseProgress } from '@/lib/progress';
 import { StreakFlame } from '@/components/StreakFlame';
 import { BarChart, ColumnChart } from '@/components/CampusCharts';
 import { studentDashboard } from '@/lib/dashboard';
+import { FoldPanel } from '@/components/FoldPanel';
 
 export default async function ProgressPage() {
   const user = await getCurrentUser();
@@ -25,37 +26,39 @@ export default async function ProgressPage() {
   const dashboard = await studentDashboard(user.id);
 
   return (
-    <main style={{ display: 'grid', gap: 16 }}>
+    <main className="page-stack">
       <h1>Tu progreso</h1>
       <StreakFlame days={user.streakCurrent} />
       <p className="muted">Avance medio: {dashboard.average}%</p>
-      <div className="chart-grid">
-        <BarChart title="Avance por curso" items={dashboard.courseBars} suffix="%" />
-        <ColumnChart title="Actividad de 14 días" items={dashboard.activity} />
-      </div>
-      {dashboard.scores.length ? <BarChart title="Notas de examen" items={dashboard.scores} suffix="%" /> : null}
-      {rows.map((row) => (
-        <Link key={row.slug} href={`/app/cursos/${row.slug}`} className="card" style={{ padding: 16 }}>
-          <strong>{row.title}</strong>
-          <p>{row.progress}% completado</p>
-          <div style={{ height: 8, background: 'var(--line)', borderRadius: 99 }}>
-            <div style={{ width: `${row.progress}%`, height: 8, background: 'var(--brand)', borderRadius: 99 }} />
-          </div>
-        </Link>
-      ))}
-      <section className="card" style={{ padding: 16 }}>
-        <h2>Exámenes</h2>
+      <FoldPanel title="Gráficas" open>
+        <div className="chart-grid">
+          <BarChart title="Avance por curso" items={dashboard.courseBars} suffix="%" />
+          <ColumnChart title="Actividad de 14 días" items={dashboard.activity} />
+        </div>
+        {dashboard.scores.length ? <BarChart title="Notas de examen" items={dashboard.scores} suffix="%" /> : null}
+      </FoldPanel>
+      <FoldPanel title="Cursos" hint={`${rows.length}`} open>
+        {rows.map((row) => (
+          <Link key={row.slug} href={`/app/cursos/${row.slug}`} className="card" style={{ padding: 16 }}>
+            <strong>{row.title}</strong>
+            <p>{row.progress}% completado</p>
+            <div style={{ height: 8, background: 'var(--line)', borderRadius: 99 }}>
+              <div style={{ width: `${row.progress}%`, height: 8, background: 'var(--brand)', borderRadius: 99 }} />
+            </div>
+          </Link>
+        ))}
+      </FoldPanel>
+      <FoldPanel title="Exámenes" hint={`${attempts.length}`}>
         {attempts.map((item) => (
           <p key={item.id}>{item.exam.title}: {item.score}% {item.passed ? '· aprobado' : ''}</p>
         ))}
-      </section>
-      <section className="card" style={{ padding: 16 }}>
-        <h2>Certificados</h2>
+      </FoldPanel>
+      <FoldPanel title="Certificados" hint={`${certificates.length}`}>
         {certificates.length === 0 ? <p className="muted">El certificado se emite al aprobar el examen y completar el 80% del curso.</p> : null}
         {certificates.map((item) => (
           <p key={item.id}>{item.course.title} · {item.code}</p>
         ))}
-      </section>
+      </FoldPanel>
       <Link href="/app/perfil" className="btn btn-ghost">Ver perfil</Link>
     </main>
   );

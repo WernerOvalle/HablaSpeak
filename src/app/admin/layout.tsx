@@ -13,7 +13,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <div className="campus-header">
         <h1 className="display">Panel de la academia</h1>
         <div className="desktop-only">
-          <ThemeToggle />
+          <ThemeToggle className="campus-nav-link" />
         </div>
       </div>
       <AdminNav />

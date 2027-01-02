@@ -65,3 +65,19 @@ test('otp stays optional and off by default', () => {
   assert.match(adminAccount, /OtpForm/);
   assert.equal(seed.includes('totpEnabled: true'), false);
 });
+
+test('student notes stay in the browser and materials stay as links', () => {
+  const notesPage = read('src/app/app/notas/page.tsx');
+  const notesPad = read('src/components/NotesPad.tsx');
+  const notesExport = read('src/components/NotesExport.tsx');
+  const adminCourses = read('src/app/admin/cursos/page.tsx');
+  const contentsApi = read('src/app/api/admin/contents/route.ts');
+  const schema = read('prisma/schema.prisma');
+  assert.match(notesPage, /STUDENT/);
+  assert.match(notesPad, /solo en este navegador/);
+  assert.match(notesExport, /Exportar todas las notas en Markdown/);
+  assert.match(adminCourses, /downloadUrl|enlace de descarga|Subir lección y material/);
+  assert.match(contentsApi, /safeDownloadUrl/);
+  assert.match(schema, /downloadUrl/);
+  assert.equal(contentsApi.includes('writeFile'), false);
+});

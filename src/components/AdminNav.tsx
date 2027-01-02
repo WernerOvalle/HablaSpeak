@@ -18,18 +18,30 @@ const links = [
   ['/admin/cuenta', 'Tu cuenta'],
 ] as const;
 
+function isActive(pathname: string, href: string) {
+  if (href === '/admin') return pathname === '/admin';
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
 export function AdminNav() {
   const pathname = usePathname();
 
   return (
     <>
-      <nav className="desktop-only admin-nav">
+      <nav className="desktop-only campus-nav admin-nav" aria-label="Navegación de administración">
         {links.map(([href, label]) => (
-          <Link key={href} href={href} className={pathname === href ? 'btn btn-primary' : 'btn btn-ghost'}>{label}</Link>
+          <Link
+            key={href}
+            href={href}
+            className={isActive(pathname, href) ? 'campus-nav-link active' : 'campus-nav-link'}
+            aria-current={isActive(pathname, href) ? 'page' : undefined}
+          >
+            {label}
+          </Link>
         ))}
-        <Link href="/app" className="btn btn-accent">Ver campus</Link>
+        <Link href="/app" className="campus-nav-link accent">Ver campus</Link>
         <button
-          className="btn btn-ghost"
+          className="campus-nav-link"
           type="button"
           onClick={() => signOut({ callbackUrl: `${window.location.origin}/` })}
         >

@@ -4,6 +4,8 @@ import { prisma } from '@/lib/prisma';
 import { canAccessCourse } from '@/lib/access';
 import { CompleteButton } from '@/components/CompleteButton';
 import { contentKindLabel } from '@/lib/content-label';
+import { FoldPanel } from '@/components/FoldPanel';
+import { NotesPad } from '@/components/NotesPad';
 
 export default async function ContentPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await getCurrentUser();
@@ -22,19 +24,44 @@ export default async function ContentPage({ params }: { params: Promise<{ id: st
   });
 
   return (
-    <main className="card" style={{ padding: 22 }}>
-      <span className="chip">{contentKindLabel(content.kind)}</span>
-      <h1>{content.title}</h1>
-      <p className="muted">{content.module.course.title} · {content.module.title}</p>
-      <p style={{ whiteSpace: 'pre-wrap' }}>{content.body}</p>
-      {content.url ? (
-        <p>
-          <a className="btn btn-ghost" href={content.url} target="_blank" rel="noopener noreferrer">
-            Abrir material
-          </a>
-        </p>
+    <main className="page-stack">
+      <section className="card" style={{ padding: 22 }}>
+        <span className="chip">{contentKindLabel(content.kind)}</span>
+        <h1>{content.title}</h1>
+        <p className="muted">{content.module.course.title} · {content.module.title}</p>
+      </section>
+      <FoldPanel title="Lección" open>
+        <p style={{ whiteSpace: 'pre-wrap' }}>{content.body}</p>
+        <CompleteButton contentId={content.id} done={Boolean(done)} />
+      </FoldPanel>
+      {content.url || content.downloadUrl ? (
+        <FoldPanel title="Material" open>
+          {content.url ? (
+            <p>
+              <a className="btn btn-ghost" href={content.url} target="_blank" rel="noopener noreferrer">
+                Abrir clase
+              </a>
+            </p>
+          ) : null}
+          {content.downloadUrl ? (
+            <p>
+              <a className="btn btn-primary" href={content.downloadUrl} target="_blank" rel="noopener noreferrer">
+                Descargar material
+              </a>
+            </p>
+          ) : null}
+          <p className="muted">El archivo no se guarda en el campus. El enlace abre el servicio donde la academia lo publicó.</p>
+        </FoldPanel>
       ) : null}
-      <CompleteButton contentId={content.id} done={Boolean(done)} />
+      {user.role === 'STUDENT' ? (
+        <FoldPanel title="Notas de esta lección" hint="Solo este navegador">
+          <NotesPad
+            userId={user.id}
+            place={`leccion:${content.id}`}
+            placeLabel={`Lección · ${content.module.course.title} · ${content.title}`}
+          />
+        </FoldPanel>
+      ) : null}
     </main>
   );
 }
