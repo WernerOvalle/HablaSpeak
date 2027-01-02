@@ -2,7 +2,7 @@
 
 Plataforma para aprender inglés, pensada para academias en Guatemala y Centroamérica.
 
-Es un producto B2B: la academia lo usa en su propio servidor. Incluye campus del alumno, panel de administración, cursos, temarios, enlaces de contenido, exámenes, tutor personal y laboratorio de práctica. Administración crea alumnos, activa o desactiva su membresía, restablece contraseñas y ve el progreso de cada estudiante. Cada alumno puede cambiar su propia contraseña. El acceso empieza solo con contraseña. Cada alumno y cada administrador puede activar un código OTP opcional y desactivarlo después. Si alguien pierde la app de autenticación, administración puede desactivar ese código.
+Es un producto B2B: la academia lo usa en su propio servidor. Incluye campus del alumno, panel de administración, cursos, temarios, enlaces de contenido, exámenes, tutor personal y laboratorio de práctica. Administración crea alumnos, activa o desactiva su membresía, restablece contraseñas y ve el progreso de cada estudiante. Cada alumno puede cambiar su propia contraseña. Las notas de estudio del alumno se guardan solo en su navegador y se pueden exportar en Markdown. El material de los cursos se publica como enlace de descarga: el servidor guarda el texto de la lección y el enlace, no el archivo. El acceso empieza solo con contraseña. Cada alumno y cada administrador puede activar un código OTP opcional y desactivarlo después. Si alguien pierde la app de autenticación, administración puede desactivar ese código.
 
 ## Cuentas de demostración
 

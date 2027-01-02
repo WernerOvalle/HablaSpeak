@@ -7,6 +7,7 @@ import { BarChart, ColumnChart } from '@/components/CampusCharts';
 import { studentDashboard } from '@/lib/dashboard';
 import { groupByLevelPreferred, normalizeLevel } from '@/lib/levels';
 import { listLevelNames } from '@/lib/level-catalog';
+import { FoldPanel } from '@/components/FoldPanel';
 
 export default async function StudentHome() {
   const user = await getCurrentUser();
@@ -34,7 +35,7 @@ export default async function StudentHome() {
   const courseGroups = groupByLevelPreferred(cards, (item) => item.course.level, studentLevel, levelNames);
 
   return (
-    <main style={{ display: 'grid', gap: 16 }}>
+    <main className="page-stack">
       <section className="card" style={{ padding: 22 }}>
         <span className="chip">Alumno · {studentLevel}</span>
         <h1 style={{ marginBottom: 6 }}>Hola, {user.name.split(' ')[0]}</h1>
@@ -54,11 +55,12 @@ export default async function StudentHome() {
       {dashboard.scores.length ? <BarChart title="Tus notas de examen" items={dashboard.scores} suffix="%" /> : null}
 
       {courseGroups.map((group) => (
-        <section key={group.level} className="level-stack">
-          <div className="level-head">
-            <h2>{group.level === studentLevel ? `Tu nivel · ${group.level}` : group.level}</h2>
-            <span className="chip">{group.items.length} curso(s)</span>
-          </div>
+        <FoldPanel
+          key={group.level}
+          title={group.level === studentLevel ? `Tu nivel · ${group.level}` : group.level}
+          hint={`${group.items.length} curso(s)`}
+          open={group.level === studentLevel}
+        >
           <div className="cards-3">
             {group.items.map((item) => (
               <Link key={item.id} href={`/app/cursos/${item.course.slug}`} className="card" style={{ padding: 18 }}>
@@ -71,25 +73,23 @@ export default async function StudentHome() {
               </Link>
             ))}
           </div>
-        </section>
+        </FoldPanel>
       ))}
 
-      <section className="card" style={{ padding: 18 }}>
-        <h2>Avisos</h2>
+      <FoldPanel title="Avisos" hint={`${announcements.length}`} open>
         {announcements.map((item) => (
-          <article key={item.id} style={{ marginBottom: 12 }}>
+          <article key={item.id}>
             <strong>{item.title}</strong>
             <p className="muted">{item.body}</p>
           </article>
         ))}
-      </section>
+      </FoldPanel>
 
-      <section className="card" style={{ padding: 18 }}>
-        <h2>Exámenes abiertos</h2>
+      <FoldPanel title="Exámenes abiertos" hint={`${exams.length}`}>
         {exams.map((exam) => (
           <p key={exam.id}><Link href={`/app/examenes/${exam.id}`}>{exam.title} · {exam.course.title}</Link></p>
         ))}
-      </section>
+      </FoldPanel>
     </main>
   );
 }

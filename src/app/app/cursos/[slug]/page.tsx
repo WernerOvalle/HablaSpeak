@@ -6,6 +6,8 @@ import { canAccessCourse } from '@/lib/access';
 import { contentKindLabel } from '@/lib/content-label';
 import { normalizeLevel } from '@/lib/levels';
 import { listLevelNames } from '@/lib/level-catalog';
+import { FoldPanel } from '@/components/FoldPanel';
+import { NotesPad } from '@/components/NotesPad';
 
 export default async function CourseDetail({ params }: { params: Promise<{ slug: string }> }) {
   const user = await getCurrentUser();
@@ -31,17 +33,17 @@ export default async function CourseDetail({ params }: { params: Promise<{ slug:
     select: { contentId: true },
   });
   const doneIds = new Set(done.map((item) => item.contentId));
+  const downloads = course.modules.flatMap((mod) => mod.contents.filter((content) => content.downloadUrl));
 
   return (
-    <main style={{ display: 'grid', gap: 16 }}>
-      <section>
+    <main className="page-stack">
+      <section className="card" style={{ padding: 18 }}>
         <span className="chip">{normalizeLevel(course.level, await listLevelNames())}</span>
         <h1>{course.title}</h1>
         <p className="muted">{course.summary}</p>
       </section>
-      {course.modules.map((mod) => (
-        <section key={mod.id} className="card" style={{ padding: 18 }}>
-          <h2 style={{ marginTop: 0 }}>{mod.title}</h2>
+      {course.modules.map((mod, index) => (
+        <FoldPanel key={mod.id} title={mod.title} hint={`${mod.contents.length} lección(es)`} open={index === 0}>
           <p className="muted">{mod.goal}</p>
           {mod.contents.map((content) => (
             <p key={content.id}>
@@ -49,13 +51,35 @@ export default async function CourseDetail({ params }: { params: Promise<{ slug:
                 {doneIds.has(content.id) ? '✓ ' : ''}{content.title}
               </Link>
               <span className="muted"> · {contentKindLabel(content.kind)}</span>
+              {content.downloadUrl ? <span className="muted"> · material para descargar</span> : null}
             </p>
           ))}
-        </section>
+        </FoldPanel>
       ))}
-      {course.exams.map((exam) => (
-        <Link key={exam.id} href={`/app/examenes/${exam.id}`} className="btn btn-accent">Rendir {exam.title}</Link>
-      ))}
+      {downloads.length ? (
+        <FoldPanel title="Material para descargar" hint={`${downloads.length}`} open>
+          <p className="muted">Estos archivos están fuera del campus. El enlace abre Drive, Dropbox u otro servicio de la academia.</p>
+          {downloads.map((content) => (
+            <p key={content.id}>
+              <a className="btn btn-ghost" href={content.downloadUrl || '#'} target="_blank" rel="noopener noreferrer">
+                Descargar {content.title}
+              </a>
+            </p>
+          ))}
+        </FoldPanel>
+      ) : null}
+      {course.exams.length ? (
+        <FoldPanel title="Exámenes del curso" hint={`${course.exams.length}`}>
+          {course.exams.map((exam) => (
+            <Link key={exam.id} href={`/app/examenes/${exam.id}`} className="btn btn-accent">Rendir {exam.title}</Link>
+          ))}
+        </FoldPanel>
+      ) : null}
+      {user.role === 'STUDENT' ? (
+        <FoldPanel title="Notas de este curso" hint="Solo este navegador">
+          <NotesPad userId={user.id} place={`curso:${course.slug}`} placeLabel={`Curso · ${course.title}`} />
+        </FoldPanel>
+      ) : null}
     </main>
   );
 }

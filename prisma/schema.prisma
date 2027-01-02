@@ -134,6 +134,7 @@ model Content {
   title       String
   kind        ContentKind
   url         String?
+  downloadUrl String?
   body        String
   minutes     Int         @default(15)
   sortOrder   Int

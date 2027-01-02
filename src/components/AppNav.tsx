@@ -15,6 +15,7 @@ const links = [
   { href: '/app/progreso', label: 'Progreso' },
   { href: '/app/club', label: 'Club' },
   { href: '/app/practica', label: 'Práctica' },
+  { href: '/app/notas', label: 'Notas' },
   { href: '/app/perfil', label: 'Perfil' },
 ];
 
@@ -29,6 +30,7 @@ export function AppNav({ name, admin }: { name: string; admin: boolean }) {
     { href: '/app/practica', label: 'Práctica', group: 'Aprender' },
     { href: '/app/progreso', label: 'Progreso', group: 'Campus' },
     { href: '/app/club', label: 'Club', group: 'Campus' },
+    ...(admin ? [] : [{ href: '/app/notas', label: 'Notas', group: 'Campus' }]),
     { href: '/app/perfil', label: 'Perfil', group: 'Campus' },
     ...(admin ? [{ href: '/admin', label: 'Admin', accent: true, group: 'Cuenta' }] : []),
     { label: 'Salir', group: 'Cuenta', onClick: () => signOut({ callbackUrl: `${window.location.origin}/` }) },
@@ -38,7 +40,7 @@ export function AppNav({ name, admin }: { name: string; admin: boolean }) {
     <header className="shell campus-header">
       <Link href="/app" className="display" style={{ fontSize: 24, fontWeight: 700 }}>HablaCampus</Link>
       <nav className="desktop-only" style={{ gap: 8, alignItems: 'center' }}>
-        {links.map((link) => (
+        {links.filter((link) => !(admin && link.href === '/app/notas')).map((link) => (
           <Link key={link.href} href={link.href} className={pathname === link.href ? 'btn btn-primary' : 'btn btn-ghost'}>{link.label}</Link>
         ))}
         {admin ? <Link href="/admin" className="btn btn-accent">Admin</Link> : null}

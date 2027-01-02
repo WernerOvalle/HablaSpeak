@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { guardAdmin } from '@/lib/admin';
-import { cleanMultiline, cleanText, safeContentUrl } from '@/lib/security';
+import { cleanMultiline, cleanText, safeContentUrl, safeDownloadUrl } from '@/lib/security';
 import { writeAudit } from '@/lib/audit';
 
 export async function POST(req: Request) {
@@ -22,6 +22,10 @@ export async function POST(req: Request) {
   if (body?.url && !url) {
     return NextResponse.json({ error: 'El enlace debe ser https de YouTube, Vimeo, Drive, Docs o Zoom.' }, { status: 400 });
   }
+  const downloadUrl = body?.downloadUrl ? safeDownloadUrl(body.downloadUrl) : null;
+  if (body?.downloadUrl && !downloadUrl) {
+    return NextResponse.json({ error: 'El enlace de descarga debe ser https de Drive, Docs, Dropbox o OneDrive.' }, { status: 400 });
+  }
 
   const count = await prisma.content.count({ where: { moduleId } });
   const content = await prisma.content.create({
@@ -29,8 +33,9 @@ export async function POST(req: Request) {
       moduleId,
       title,
       body: lessonBody,
-      kind: url ? 'LINK' : 'ARTICLE',
+      kind: downloadUrl ? 'PDF' : url ? 'LINK' : 'ARTICLE',
       url,
+      downloadUrl,
       sortOrder: count + 1,
     },
   });

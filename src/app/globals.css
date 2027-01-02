@@ -420,6 +420,71 @@ button, input, select, textarea {
   gap: 16px;
 }
 
+.page-stack {
+  display: grid;
+  gap: 16px;
+}
+
+.fold {
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+  padding: 0;
+}
+
+.fold > summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  font-weight: 700;
+}
+
+.fold > summary::-webkit-details-marker { display: none; }
+
+.fold > summary::after {
+  content: "Abrir";
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.fold[open] > summary::after { content: "Cerrar"; }
+
+.fold-body {
+  display: grid;
+  gap: 12px;
+  padding: 0 18px 18px;
+}
+
+.notes-pad, .notes-export, .notes-form, .notes-group {
+  display: grid;
+  gap: 8px;
+}
+
+.notes-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.notes-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: start;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+
+.notes-list p { margin: 0; }
+
 .level-stack {
   display: grid;
   gap: 12px;

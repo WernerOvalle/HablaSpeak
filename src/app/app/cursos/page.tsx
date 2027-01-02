@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { canAccessCourse } from '@/lib/access';
 import { groupByLevelPreferred, normalizeLevel } from '@/lib/levels';
 import { listLevelNames } from '@/lib/level-catalog';
+import { FoldPanel } from '@/components/FoldPanel';
 
 export default async function CoursesPage() {
   const user = await getCurrentUser();
@@ -20,17 +21,18 @@ export default async function CoursesPage() {
   const groups = groupByLevelPreferred(courses, (course) => course.level, studentLevel, levelNames);
 
   return (
-    <main style={{ display: 'grid', gap: 16 }}>
+    <main className="page-stack">
       <div>
         <h1>Cursos</h1>
-        <p className="muted">Tu nivel: {studentLevel}. Los temarios están agrupados por nivel.</p>
+        <p className="muted">Tu nivel: {studentLevel}. Abre cada nivel para ver sus cursos.</p>
       </div>
       {groups.map((group) => (
-        <section key={group.level} className="level-stack">
-          <div className="level-head">
-            <h2>{group.level === studentLevel ? `Tu nivel · ${group.level}` : group.level}</h2>
-            <span className="chip">{group.items.length} curso(s)</span>
-          </div>
+        <FoldPanel
+          key={group.level}
+          title={group.level === studentLevel ? `Tu nivel · ${group.level}` : group.level}
+          hint={`${group.items.length} curso(s)`}
+          open={group.level === studentLevel}
+        >
           <div className="cards-2">
             {group.items.map((course) => (
               <article key={course.id} className="card" style={{ padding: 18 }}>
@@ -46,7 +48,7 @@ export default async function CoursesPage() {
               </article>
             ))}
           </div>
-        </section>
+        </FoldPanel>
       ))}
     </main>
   );

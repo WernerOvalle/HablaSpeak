@@ -2,6 +2,7 @@ import { prisma } from '@/lib/prisma';
 import { LevelAdmin } from '@/components/LevelAdmin';
 import { LevelCatalog } from '@/components/LevelCatalog';
 import { ensureKnownLevels, levelCatalog, listLevels } from '@/lib/level-catalog';
+import { FoldPanel } from '@/components/FoldPanel';
 
 export default async function AdminLevelsPage() {
   await ensureKnownLevels();
@@ -17,17 +18,16 @@ export default async function AdminLevelsPage() {
   })));
 
   return (
-    <div style={{ display: 'grid', gap: 16 }}>
+    <div className="page-stack">
       <div>
         <h2 style={{ marginBottom: 6 }}>Catálogo de niveles</h2>
         <p className="muted">Estos son los niveles de la academia, con los cursos y temarios de cada uno.</p>
       </div>
       <LevelCatalog levels={catalog} />
-      <div>
-        <h2 style={{ marginBottom: 6 }}>Mantener niveles</h2>
+      <FoldPanel title="Mantener niveles" open>
         <p className="muted">Crea, renombra, ordena o elimina niveles. El catálogo de arriba se actualiza con estos cambios.</p>
-      </div>
-      <LevelAdmin levels={rows} />
+        <LevelAdmin levels={rows} />
+      </FoldPanel>
     </div>
   );
 }

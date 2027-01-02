@@ -86,6 +86,15 @@ const SAFE_HOSTS = [
   'www.zoom.us',
 ];
 
+const DOWNLOAD_HOSTS = [
+  'drive.google.com',
+  'docs.google.com',
+  'dropbox.com',
+  'www.dropbox.com',
+  'onedrive.live.com',
+  '1drv.ms',
+];
+
 export function safeContentUrl(value: unknown) {
   if (typeof value !== 'string') return null;
   const raw = value.trim();
@@ -100,6 +109,24 @@ export function safeContentUrl(value: unknown) {
   if (parsed.username || parsed.password) return null;
   const host = parsed.hostname.toLowerCase();
   const allowed = SAFE_HOSTS.some((item) => host === item || host.endsWith(`.${item}`));
+  if (!allowed) return null;
+  return parsed.toString();
+}
+
+export function safeDownloadUrl(value: unknown) {
+  if (typeof value !== 'string') return null;
+  const raw = value.trim();
+  if (!raw) return null;
+  let parsed: URL;
+  try {
+    parsed = new URL(raw);
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== 'https:') return null;
+  if (parsed.username || parsed.password) return null;
+  const host = parsed.hostname.toLowerCase();
+  const allowed = DOWNLOAD_HOSTS.some((item) => host === item || host.endsWith(`.${item}`));
   if (!allowed) return null;
   return parsed.toString();
 }

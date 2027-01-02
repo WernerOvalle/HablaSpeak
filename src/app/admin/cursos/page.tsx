@@ -4,6 +4,7 @@ import { CourseLevelSelect } from '@/components/CourseLevelSelect';
 import { contentKindLabel } from '@/lib/content-label';
 import { groupByLevel, normalizeLevel } from '@/lib/levels';
 import { listLevelNames } from '@/lib/level-catalog';
+import { FoldPanel } from '@/components/FoldPanel';
 
 export default async function AdminCoursesPage() {
   const [courses, levelNames] = await Promise.all([
@@ -19,36 +20,39 @@ export default async function AdminCoursesPage() {
   const groups = groupByLevel(courses, (course) => course.level, levelNames);
 
   return (
-    <div style={{ display: 'grid', gap: 16 }}>
-      <CourseAdminForm levels={levelNames} />
-      <ModuleAdminForm courses={courses.map((course) => ({ id: course.id, title: `${normalizeLevel(course.level, levelNames)} · ${course.title}` }))} />
-      {modules.length ? <ContentAdminForm modules={modules} /> : null}
+    <div className="page-stack">
+      <FoldPanel title="Crear curso" open>
+        <CourseAdminForm levels={levelNames} />
+      </FoldPanel>
+      <FoldPanel title="Agregar módulo">
+        <ModuleAdminForm courses={courses.map((course) => ({ id: course.id, title: `${normalizeLevel(course.level, levelNames)} · ${course.title}` }))} />
+      </FoldPanel>
+      {modules.length ? (
+        <FoldPanel title="Subir lección y material">
+          <ContentAdminForm modules={modules} />
+        </FoldPanel>
+      ) : null}
       {groups.map((group) => (
-        <section key={group.level} className="level-stack">
-          <div className="level-head">
-            <h2>Cursos y temarios · {group.level}</h2>
-            <span className="chip">{group.items.length}</span>
-          </div>
+        <FoldPanel key={group.level} title={`Cursos y temarios · ${group.level}`} hint={`${group.items.length}`} open>
           {group.items.map((course) => (
-            <article key={course.id} className="card" style={{ padding: 16, display: 'grid', gap: 10 }}>
-              <div>
-                <span className="chip">{normalizeLevel(course.level, levelNames)}</span>
-                <h2 style={{ marginTop: 8 }}>{course.title}</h2>
-                <p className="muted">{course.summary}</p>
-              </div>
+            <FoldPanel key={course.id} title={course.title} hint={normalizeLevel(course.level, levelNames)}>
+              <p className="muted">{course.summary}</p>
               <CourseLevelSelect courseId={course.id} level={normalizeLevel(course.level, levelNames)} courseTitle={course.title} levels={levelNames} />
               {course.modules.map((mod) => (
-                <section key={mod.id} style={{ marginTop: 4 }}>
+                <section key={mod.id}>
                   <strong>{mod.title}</strong>
                   <p className="muted">{mod.goal}</p>
                   {mod.contents.map((content) => (
-                    <p key={content.id}>{content.title} · {contentKindLabel(content.kind)}</p>
+                    <p key={content.id}>
+                      {content.title} · {contentKindLabel(content.kind)}
+                      {content.downloadUrl ? ' · enlace de descarga' : ''}
+                    </p>
                   ))}
                 </section>
               ))}
-            </article>
+            </FoldPanel>
           ))}
-        </section>
+        </FoldPanel>
       ))}
     </div>
   );

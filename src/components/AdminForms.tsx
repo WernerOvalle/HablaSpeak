@@ -71,6 +71,7 @@ export function ContentAdminForm({ modules }: { modules: { id: string; label: st
         title: form.get('title'),
         body,
         url: form.get('url'),
+        downloadUrl: form.get('downloadUrl'),
       });
       notifyOk('Lección guardada', 'El tutor ya puede usarla.');
       setBody('');
@@ -84,14 +85,15 @@ export function ContentAdminForm({ modules }: { modules: { id: string; label: st
   return (
     <form className="card" onSubmit={onSubmit} style={{ padding: 16, display: 'grid', gap: 8 }}>
       <h2>Subir lección al temario</h2>
-      <p className="muted">Pega el texto o sube un archivo de la lección. El tutor usa este contenido para responder al alumno.</p>
+      <p className="muted">El campus guarda el texto de la lección. El material pesado se queda en Drive, Dropbox o OneDrive: aquí solo pegas el enlace de descarga.</p>
       <select className="field" name="moduleId" required>
         {modules.map((mod) => <option key={mod.id} value={mod.id}>{mod.label}</option>)}
       </select>
       <input className="field" name="title" placeholder="Título de la lección" required />
       <input className="field" type="file" accept=".txt,.md,text/plain,text/markdown" onChange={(event) => onFile(event.target.files?.[0])} />
       <textarea className="field" rows={8} value={body} onChange={(event) => setBody(event.target.value)} maxLength={8000} placeholder="Explicación, ejemplos y frases de la lección" required />
-      <input className="field" name="url" placeholder="https://www.youtube.com/... o enlace de Drive" />
+      <input className="field" name="url" placeholder="Enlace de clase: YouTube, Vimeo, Drive, Docs o Zoom" />
+      <input className="field" name="downloadUrl" placeholder="Enlace para descargar material: Drive, Docs, Dropbox o OneDrive" />
       <button className="btn btn-primary" type="submit">Guardar lección</button>
     </form>
   );
@@ -125,7 +127,8 @@ export function ModuleAdminForm({ courses }: { courses: { id: string; title: str
       <input className="field" name="goal" placeholder="Meta del módulo" required />
       <input className="field" name="contentTitle" placeholder="Título del contenido" />
       <textarea className="field" name="contentBody" rows={5} placeholder="Explicación, ejemplos y frases de la primera lección" />
-      <input className="field" name="contentUrl" placeholder="https://www.youtube.com/..." />
+      <input className="field" name="contentUrl" placeholder="Enlace de clase: YouTube, Vimeo, Drive, Docs o Zoom" />
+      <input className="field" name="contentDownloadUrl" placeholder="Enlace para descargar material: Drive, Docs, Dropbox o OneDrive" />
       <button className="btn btn-primary" type="submit">Guardar temario</button>
     </form>
   );
