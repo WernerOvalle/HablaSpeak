@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-export function ThemeToggle() {
+export function ThemeToggle({ className = 'btn btn-ghost' }: { className?: string }) {
   const [dark, setDark] = useState(false);
 
   useEffect(() => {
@@ -17,7 +17,7 @@ export function ThemeToggle() {
   }
 
   return (
-    <button className="btn btn-ghost" type="button" onClick={toggle} aria-label="Cambiar tema">
+    <button className={className} type="button" onClick={toggle} aria-label="Cambiar tema">
       {dark ? 'Claro' : 'Oscuro'}
     </button>
   );

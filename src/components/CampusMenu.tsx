@@ -128,8 +128,8 @@ export function CampusMenu({
                       <Link
                         key={item.label}
                         href={item.href}
-                        className={item.accent ? 'menu-link accent' : pathname === item.href ? 'menu-link active' : 'menu-link'}
-                        aria-current={pathname === item.href ? 'page' : undefined}
+                        className={item.accent ? 'menu-link accent' : (item.href === '/app' || item.href === '/admin' ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`)) ? 'menu-link active' : 'menu-link'}
+                        aria-current={(item.href === '/app' || item.href === '/admin' ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`)) ? 'page' : undefined}
                         onClick={() => setOpen(false)}
                       >
                         <span>{item.label}</span>

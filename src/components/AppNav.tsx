@@ -19,6 +19,11 @@ const links = [
   { href: '/app/perfil', label: 'Perfil' },
 ];
 
+function isActive(pathname: string, href: string) {
+  if (href === '/app') return pathname === '/app';
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
 export function AppNav({ name, admin }: { name: string; admin: boolean }) {
   const pathname = usePathname();
   const menuItems = [
@@ -37,18 +42,29 @@ export function AppNav({ name, admin }: { name: string; admin: boolean }) {
   ];
 
   return (
-    <header className="shell campus-header">
-      <Link href="/app" className="display" style={{ fontSize: 24, fontWeight: 700 }}>HablaCampus</Link>
-      <nav className="desktop-only" style={{ gap: 8, alignItems: 'center' }}>
+    <div className="shell campus-top">
+      <header className="campus-header">
+        <Link href="/app" className="display" style={{ fontSize: 24, fontWeight: 700 }}>HablaCampus</Link>
+        <div className="desktop-only campus-header-actions">
+          <ThemeToggle className="campus-nav-link" />
+        </div>
+        <CampusMenu items={menuItems} label="Navegación del alumno" greeting={`Hola, ${name}`} />
+        <span className="sr-only">{name}</span>
+      </header>
+      <nav className="desktop-only campus-nav campus-nav-bar" aria-label="Navegación del alumno">
         {links.filter((link) => !(admin && link.href === '/app/notas')).map((link) => (
-          <Link key={link.href} href={link.href} className={pathname === link.href ? 'btn btn-primary' : 'btn btn-ghost'}>{link.label}</Link>
+          <Link
+            key={link.href}
+            href={link.href}
+            className={isActive(pathname, link.href) ? 'campus-nav-link active' : 'campus-nav-link'}
+            aria-current={isActive(pathname, link.href) ? 'page' : undefined}
+          >
+            {link.label}
+          </Link>
         ))}
-        {admin ? <Link href="/admin" className="btn btn-accent">Admin</Link> : null}
-        <ThemeToggle />
-        <button className="btn btn-ghost" type="button" onClick={() => signOut({ callbackUrl: `${window.location.origin}/` })}>Salir</button>
+        {admin ? <Link href="/admin" className="campus-nav-link accent">Admin</Link> : null}
+        <button className="campus-nav-link campus-nav-exit" type="button" onClick={() => signOut({ callbackUrl: `${window.location.origin}/` })}>Salir</button>
       </nav>
-      <CampusMenu items={menuItems} label="Navegación del alumno" greeting={`Hola, ${name}`} />
-      <span className="sr-only">{name}</span>
-    </header>
+    </div>
   );
 }
