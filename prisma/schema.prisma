@@ -82,6 +82,10 @@ model User {
   branch           Branch?        @relation(fields: [branchId], references: [id])
   failedLogins     Int            @default(0)
   lockedUntil      DateTime?
+  totpEnabled      Boolean        @default(false)
+  totpSecret       String?
+  totpPendingSecret String?
+  totpLastCounter  Int?
   streakCurrent    Int            @default(0)
   lastSeenAt       DateTime       @default(now())
   createdAt        DateTime       @default(now())

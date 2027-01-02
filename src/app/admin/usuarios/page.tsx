@@ -5,12 +5,15 @@ import { LevelSelect } from '@/components/LevelSelect';
 import { membershipLabel } from '@/lib/access';
 import { groupByLevel, normalizeLevel } from '@/lib/levels';
 import { listLevelNames } from '@/lib/level-catalog';
+import { OtpAdminDisable } from '@/components/OtpAdminDisable';
+import { getCurrentUser } from '@/lib/session';
 
 export default async function AdminUsersPage() {
+  const current = await getCurrentUser();
   const [users, levelNames] = await Promise.all([
     prisma.user.findMany({
       orderBy: { createdAt: 'desc' },
-      select: { id: true, name: true, email: true, role: true, active: true, level: true, lastSeenAt: true },
+      select: { id: true, name: true, email: true, role: true, active: true, level: true, lastSeenAt: true, totpEnabled: true },
     }),
     listLevelNames(),
   ]);
@@ -33,7 +36,9 @@ export default async function AdminUsersPage() {
                 <strong>{user.name}</strong>
                 <p className="muted">{user.email} · Administración · {membershipLabel(user.active)}</p>
                 <p className="muted">Última entrada: {user.lastSeenAt.toLocaleString('es-GT')}</p>
+                <p className="muted">{user.totpEnabled ? 'Código OTP activo' : 'Entra solo con contraseña'}</p>
               </div>
+              {user.totpEnabled && user.id !== current?.id ? <OtpAdminDisable userId={user.id} userName={user.name} /> : null}
             </article>
           ))}
         </section>
@@ -50,7 +55,9 @@ export default async function AdminUsersPage() {
                 <strong>{user.name}</strong>
                 <p className="muted">{user.email} · Alumno · {normalizeLevel(user.level, levelNames)} · {membershipLabel(user.active)}</p>
                 <p className="muted">Última entrada: {user.lastSeenAt.toLocaleString('es-GT')}</p>
+                <p className="muted">{user.totpEnabled ? 'Código OTP activo' : 'Entra solo con contraseña'}</p>
               </div>
+              {user.totpEnabled ? <OtpAdminDisable userId={user.id} userName={user.name} /> : null}
               <LevelSelect userId={user.id} level={normalizeLevel(user.level, levelNames)} studentName={user.name} levels={levelNames} />
               <MembershipToggle userId={user.id} active={user.active} />
               <PasswordResetForm userId={user.id} studentName={user.name} />

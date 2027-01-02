@@ -3,6 +3,7 @@ import CredentialsProvider from 'next-auth/providers/credentials';
 import { prisma } from './prisma';
 import { verifyPassword } from './password';
 import { writeAudit } from './audit';
+import { consumeTotp } from './otp-account';
 
 const MAX_FAILURES = 8;
 const LOCK_MS = 15 * 60 * 1000;
@@ -14,6 +15,7 @@ export const authOptions: NextAuthOptions = {
       credentials: {
         email: { label: 'Email', type: 'email' },
         password: { label: 'Password', type: 'password' },
+        otp: { label: 'OTP', type: 'text' },
       },
       async authorize(credentials) {
         const email = credentials?.email?.trim().toLowerCase();
@@ -44,6 +46,25 @@ export const authOptions: NextAuthOptions = {
           return null;
         }
 
+        let totpCounter: number | null = null;
+        if (user.totpEnabled) {
+          const otp = credentials?.otp?.trim() || '';
+          if (!otp) throw new Error('OTP_REQUIRED');
+          totpCounter = consumeTotp(user.totpSecret, otp, user.totpLastCounter);
+          if (totpCounter === null) {
+            const failedLogins = user.failedLogins + 1;
+            await prisma.user.update({
+              where: { id: user.id },
+              data: {
+                failedLogins,
+                lockedUntil: failedLogins >= MAX_FAILURES ? new Date(Date.now() + LOCK_MS) : null,
+              },
+            });
+            await writeAudit('login.otp.failed', email, user.id);
+            throw new Error('OTP_INVALID');
+          }
+        }
+
         const yesterday = new Date();
         yesterday.setDate(yesterday.getDate() - 1);
         const sameDay = user.lastSeenAt.toISOString().slice(0, 10) === new Date().toISOString().slice(0, 10);
@@ -56,6 +77,7 @@ export const authOptions: NextAuthOptions = {
             lockedUntil: null,
             lastSeenAt: new Date(),
             streakCurrent: sameDay ? user.streakCurrent : continued ? user.streakCurrent + 1 : 1,
+            totpLastCounter: totpCounter ?? user.totpLastCounter,
           },
         });
 

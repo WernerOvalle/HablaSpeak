@@ -50,3 +50,18 @@ test('students and courses can be grouped by level', () => {
   assert.match(levelsPage, /Catálogo de niveles/);
   assert.match(studentCatalog, /Catálogo de niveles/);
 });
+
+test('otp stays optional and off by default', () => {
+  const schema = read('prisma/schema.prisma');
+  const login = read('src/app/login/page.tsx');
+  const auth = read('src/lib/auth.ts');
+  const profile = read('src/app/app/perfil/page.tsx');
+  const adminAccount = read('src/app/admin/cuenta/page.tsx');
+  const seed = read('prisma/seed.js');
+  assert.match(schema, /totpEnabled\s+Boolean\s+@default\(false\)/);
+  assert.match(login, /OTP_REQUIRED/);
+  assert.match(auth, /OTP_REQUIRED/);
+  assert.match(profile, /OtpForm/);
+  assert.match(adminAccount, /OtpForm/);
+  assert.equal(seed.includes('totpEnabled: true'), false);
+});

@@ -15,6 +15,7 @@ const links = [
   ['/admin/leads', 'Asesorías'],
   ['/admin/anuncios', 'Avisos'],
   ['/admin/auditoria', 'Auditoría'],
+  ['/admin/cuenta', 'Tu cuenta'],
 ] as const;
 
 export function AdminNav() {
